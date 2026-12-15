@@ -13,8 +13,10 @@ Caregivers are asked the same questions at every appointment and pharmacy visit:
 ## Features
 
 - **Current medicines as pharmacy-style cards:** dose and how often ("1 dose", "once a day"), status, prescriber, reason, last prescribed date, and refill due date. Repeat prescriptions are grouped, so each medicine appears once.
+- **New medicines flagged:** anything first prescribed in the last 90 days gets a "New" tag and is named at the top of the list.
 - **Allergies first:** substance, reaction, severity and risk, with high-risk allergies labelled in words.
 - **Upcoming appointments:** date, time, reason and status.
+- **Care team:** who prescribes the current medicines, how many each, and a phone number when the record has one.
 - **Refill dates** from pharmacy fill records: last fill + days' supply.
 - **Current vs full history** toggle, and a print layout for the pharmacy.
 - **Share with a clinic:** builds an International Patient Summary, encrypts it in the browser, and creates a SMART Health Link QR code.
@@ -132,7 +134,8 @@ Steps:
 - A yellow "Synthetic test data" banner.
 - **Medicines for** the person's name, with their age, birth date and gender, and three numbers: current medicines, high-risk allergies, and the next appointment date.
 - **Medicines**, with a choice between *Current* and *All on record*, and a **Print for the pharmacy** button. Each medicine card shows its dose, how often, status, who prescribed it, why, when it was last prescribed, and its refill. When the prescription only has written directions, they appear as "How to take: …" instead of the dose and how-often chips.
-- **Allergies**, **Upcoming appointments**, and **Share with a clinic** (a **Create QR code** button).
+- **Allergies**, **Upcoming appointments**, **Care team**, and **Share with a clinic** (a **Create QR code** button).
+- Medicines first prescribed in the last 90 days carry a **New** tag, and are named above the list.
 - On a phone, Allergies come first, then Medicines.
 
 Some sandbox patients have no prescriptions, and MedBuddy then says so instead of showing an empty list. For a fuller example, use these links. Each one signs in straight away with that sample patient:
@@ -202,6 +205,7 @@ Health check: https://biancabambaci.github.io/Smart-App/health.html says "MedBud
 - `medicineRows()` groups MedicationRequests by `medicationCodeableConcept` code and keeps the newest by `authoredOn`. The current view keeps medicines whose newest `status` is `active` or `on-hold`, and `entered-in-error` is ignored.
 - `doseText()` reads `dosageInstruction[0].doseAndRate[0].doseQuantity`. `howOften()` reads `timing.repeat.frequency/period/periodUnit` and `asNeededBoolean`. `writtenDirections()` shows `dosageInstruction[0].text` when present.
 - `refillText()` matches MedicationDispense to the medicine by RxNorm code: refill due = newest `whenHandedOver` + `daysSupply`.
+- `isNew()` flags a medicine whose first `authoredOn` is within 90 days. `renderCareTeam()` groups current medicines by prescriber and shows `Practitioner.telecom` phone numbers when present.
 - `renderAppointments()` keeps appointments starting today or later (not cancelled) and shows `start`, `description` (or `serviceType`/`reasonCode`) and `status`.
 - Allergies use `code`, `reaction[0].manifestation`, `reaction[0].severity`, `criticality` and `clinicalStatus`.
 

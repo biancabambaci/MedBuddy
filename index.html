@@ -86,6 +86,9 @@
     .med h3 { margin: 0; font-size: 1.15rem; line-height: 1.3; }
     .status { flex: none; font-size: 0.85rem; font-weight: 700; padding: 0.15rem 0.65rem; border-radius: var(--radius-chip); background: var(--rx-wash); color: var(--rx); }
     .hold .status { background: var(--hold-wash); color: var(--hold); }
+    .badges { display: flex; gap: 0.35rem; flex: none; }
+    .new { flex: none; font-size: 0.85rem; font-weight: 700; padding: 0.15rem 0.65rem; border-radius: var(--radius-chip); background: var(--ink); color: #fff; }
+    .new-note { background: var(--label); border-radius: 10px; padding: 0.65rem 0.85rem; margin: 0 0 0.9rem; font-size: 0.97rem; }
     .off .status { background: var(--paper); color: var(--ink-soft); }
     .dose { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.6rem 0 0; }
     .dose span { border: 1.5px solid var(--ink); border-radius: var(--radius-chip); padding: 0.15rem 0.7rem; font-weight: 700; font-size: 0.97rem; }
@@ -137,7 +140,8 @@
       .panel.allergy { order: 1; }
       .meds-section { order: 2; }
       .appts-panel { order: 3; }
-      .share-panel { order: 4; }
+      .team-panel { order: 4; }
+      .share-panel { order: 5; }
     }
     @media (max-width: 34rem) {
       .glance { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
@@ -147,7 +151,7 @@
     }
     @media print {
       body { background: #fff; }
-      .bar, .controls button, .toggle, .share-panel, .banner, #signed-out { display: none !important; }
+      .bar, .controls button, .toggle, .share-panel, .banner, #signed-out, .skip, footer.site { display: none !important; }
       .layout { grid-template-columns: 1fr; }
       .med, .panel { border: 1px solid #999; break-inside: avoid; }
     }
@@ -210,6 +214,7 @@
             <button type="button" id="print">Print for the pharmacy</button>
           </div>
           <p class="lead" id="meds-note"></p>
+          <p class="new-note" id="new-note" hidden></p>
           <div id="meds"></div>
         </section>
 
@@ -223,6 +228,12 @@
           <section class="panel appts-panel" aria-labelledby="h-appts">
             <h2 id="h-appts">Upcoming appointments</h2>
             <div id="appointments"></div>
+          </section>
+
+          <section class="panel team-panel" aria-labelledby="h-team">
+            <h2 id="h-team">Care team</h2>
+            <p class="lead">Who prescribes the current medicines.</p>
+            <div id="team"></div>
           </section>
 
           <section class="panel share-panel" aria-labelledby="h-share">
@@ -496,6 +507,7 @@
       document.getElementById("who").focus();
       renderAllergies();
       renderAppointments();
+      renderCareTeam();
       renderMedicines();
     }
 
@@ -536,9 +548,20 @@
           : missingText(r, "medicine")));
         return;
       }
+      var newNote = document.getElementById("new-note");
+      var fresh = view === "current" ? rows.filter(isNew) : [];
+      newNote.hidden = !fresh.length;
+      newNote.textContent = fresh.length
+        ? "New in the last 90 days: " + fresh.map(function (g) { return medicineName(g.latest); }).join(", ") + "."
+        : "";
       var list = el("ul", "meds");
       rows.forEach(function (g) { list.appendChild(medicineCard(g, view)); });
       holder.appendChild(list);
+    }
+
+    // New = the medicine's FIRST prescription (authoredOn) is within 90 days.
+    function isNew(g) {
+      return !!g.first && ACTIVE.indexOf(g.latest.status) >= 0 && Date.now() - Date.parse(g.first) <= 90 * 86400000;
     }
 
     // One pharmacy-label card: name and status, dose and how often,
@@ -549,7 +572,10 @@
       var li = el("li", "med" + (status === "on-hold" ? " hold" : ACTIVE.indexOf(status) >= 0 ? "" : " off"));
       var top = el("div", "med-top");
       top.appendChild(el("h3", "", medicineName(m)));
-      top.appendChild(el("span", "status", statusWord(status)));
+      var badges = el("div", "badges");
+      if (view === "current" && isNew(g)) badges.appendChild(el("span", "new", "New"));
+      badges.appendChild(el("span", "status", statusWord(status)));
+      top.appendChild(badges);
       li.appendChild(top);
 
       // Dose and how often as chips when the record has them as data.
@@ -575,6 +601,35 @@
       }
       li.appendChild(meta);
       return li;
+    }
+
+    // Groups the current medicines by prescriber. Reads requester (display or
+    // the Practitioner's name) and Practitioner.telecom for a phone number.
+    function renderCareTeam() {
+      var holder = document.getElementById("team");
+      holder.textContent = "";
+      if (data.meds.status !== "ok") { holder.appendChild(notice(missingText(data.meds, "medicine"))); return; }
+      var team = {};
+      medicineRows(data.meds.items, "current").forEach(function (g) {
+        var name = prescriber(g.latest);
+        if (name === "Not recorded" || name === "Not available") return;
+        var t = team[name] || (team[name] = { name: name, count: 0, phone: null });
+        t.count += 1;
+        var p = g.latest.requester && data.lookup[g.latest.requester.reference];
+        var phone = p && (p.telecom || []).filter(function (c) { return c.system === "phone" && c.value; })[0];
+        if (phone) t.phone = phone.value;
+      });
+      var people = Object.keys(team).map(function (k) { return team[k]; }).sort(function (a, b) { return b.count - a.count; });
+      if (!people.length) { holder.appendChild(notice("No prescribers are recorded for the current medicines.")); return; }
+      var list = el("ul", "items");
+      people.forEach(function (t) {
+        var li = el("li");
+        li.appendChild(el("b", "", t.name));
+        li.appendChild(el("small", "", t.count + (t.count === 1 ? " current medicine" : " current medicines")));
+        li.appendChild(el("small", "", t.phone ? "Phone: " + t.phone : "Phone: not recorded"));
+        list.appendChild(li);
+      });
+      holder.appendChild(list);
     }
 
     function renderAllergies() {
