@@ -16,7 +16,7 @@
     h1 { font-size: 1.6rem; margin: 0; }
     h2 { font-size: 1.15rem; margin: 0 0 0.5rem; }
     .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.15rem; margin-top: 1rem; }
-    .muted { color: var(--quiet); font-size: 0.92rem; margin: 0.2rem 0 0.6rem; }
+    .muted { color: var(--quiet); font-size: 0.92rem; margin: 0.2rem 0 0.6rem; overflow-wrap: anywhere; }
     .banner { background: var(--warn-bg); color: var(--warn-ink); border-radius: 8px; padding: 0.55rem 0.8rem; margin-top: 1rem; font-size: 0.92rem; }
     .notice { background: var(--warn-bg); color: var(--warn-ink); border-radius: 8px; padding: 0.5rem 0.75rem; margin: 0.3rem 0; }
     .error { background: var(--risk-bg); color: var(--risk-ink); border-radius: 8px; padding: 0.6rem 0.8rem; }
@@ -565,7 +565,10 @@
       if (n.text) return n.text;
       var prefix = Array.isArray(n.prefix) ? n.prefix.join(" ") + " " : "";
       var given = Array.isArray(n.given) ? n.given.join(" ") : "";
-      return (prefix + given + " " + (n.family || "")).trim() || "Name not recorded";
+      // Synthea, which makes the sandbox's fake people, adds numbers to names
+      // ("Mickey576"); they are removed for display.
+      var full = (prefix + given + " " + (n.family || "")).replace(/(\D)\d+\b/g, "$1");
+      return full.trim() || "Name not recorded";
     }
 
     function formatAge(birthDate) {
