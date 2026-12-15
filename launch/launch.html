@@ -5,20 +5,29 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Choose a patient | MedBuddy</title>
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
   <style>
-    body { font-family: system-ui, sans-serif; margin: 2rem; max-width: 40rem; line-height: 1.4; }
-    button { font: inherit; padding: 0.5rem 0.9rem; }
-    .error { color: #8a1f1f; }
+    body { margin: 0; background: #eef4f1; color: #17322e; font: 400 1.0625rem/1.55 "Atkinson Hyperlegible", system-ui, sans-serif; }
+    main { max-width: 40rem; margin: 0 auto; padding: 3rem 1.25rem; }
+    h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); line-height: 1.1; margin: 0 0 0.75rem; letter-spacing: -0.02em; }
+    p { color: #4b6560; }
+    a { color: #0e6b62; }
+    button { font: inherit; font-weight: 700; border-radius: 999px; padding: 0.7rem 1.4rem; cursor: pointer; border: 2px solid #0e6b62; background: #0e6b62; color: #fff; }
+    button:disabled { opacity: 0.6; cursor: default; }
+    :focus-visible { outline: 3px solid #0e6b62; outline-offset: 2px; }
+    .error { color: #a8261b; }
   </style>
 </head>
 <body>
   <main>
-    <h1>Choose a patient</h1>
-    <p>Search the SMART sandbox and pick one sample patient. This app then signs in as that person.</p>
+    <h1>Choose a sample patient</h1>
+    <p>The sandbox's sign-in page lists only 10 people. Browse opens the full list of sample patients in a new window: pick one, select the submit button there, and MedBuddy signs in with that person's record.</p>
     <p><button id="browse" type="button">Browse patients</button></p>
     <p id="status"></p>
     <p id="error" class="error"></p>
-    <p><a href="./">Back to the app</a></p>
+    <p><a href="../">Back to MedBuddy</a></p>
   </main>
   <script>
     var pickerOrigin = "https://patient-browser.smarthealthit.org";
@@ -39,7 +48,7 @@
       }
 
       document.getElementById("browse").disabled = true;
-      document.getElementById("status").textContent = "Pick one patient, then use the browser's submit button.";
+      document.getElementById("status").textContent = "Pick one patient in the new window, then select its submit button.";
       showError("");
 
       function onMessage(event) {

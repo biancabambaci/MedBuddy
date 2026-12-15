@@ -23,11 +23,15 @@ Steps:
 **A successful launch shows:**
 - A yellow "Synthetic test data" banner.
 - **Medicines for** the person's name, with their age, birth date and gender, and three numbers: current medicines, high-risk allergies, and the next appointment date.
-- **Medicines**, with a choice between *Current* and *All on record*, and a **Print for the pharmacy** button. Each medicine card shows its dose, how often, status, who prescribed it, why, when it was last prescribed, and its refill.
+- **Medicines**, with a choice between *Current* and *All on record*, and a **Print for the pharmacy** button. Each medicine card shows its dose, how often, status, who prescribed it, why, when it was last prescribed, and its refill. When the prescription only has written directions, they appear as "Directions on the prescription: …".
 - **Allergies**, **Upcoming appointments**, **Share with a clinic** (a **Create QR code** button) and **Access MedBuddy was given** (the granted scopes).
 - On a phone, Allergies come first, then Medicines.
 
-Some sandbox patients have no prescriptions. MedBuddy then says so instead of showing an empty list. To choose a patient with medicines, open https://biancabambaci.github.io/Smart-App/launch/launch.html, select **Browse patients**, and pick a patient with medications.
+Some sandbox patients have no prescriptions. MedBuddy then says so instead of showing an empty list. To choose a different patient, use **Choose any sample patient** on the MedBuddy home page (https://biancabambaci.github.io/Smart-App/launch/launch.html):
+
+1. Select **Browse patients**. The full list of sample patients opens in a new window. Allow pop-ups if the browser asks.
+2. Pick one patient and select the submit button in that window.
+3. MedBuddy signs in with that person's record. Approve access if the sandbox asks.
 
 To try sharing, select **Create QR code**. A QR code appears. Scan it with a phone, or select **Open what the clinic will see**.
 
@@ -47,7 +51,7 @@ Health check: https://biancabambaci.github.io/Smart-App/health.html shows "OK" w
 
 - **Intended user:** a caregiver, such as an adult child, helping a family member who takes several medicines.
 - **Problem:** medicine information is scattered across prescriptions written over many years. At every new appointment or pharmacy visit, the caregiver is asked to list the medicines and allergies from memory.
-- **What the user can do** (planned in Week 7: patient, current medicines with dose, how often and status, prescriber, allergies, upcoming appointments, refills):
+- **What the user can do:**
   - See current medicines in plain language, with dose and how often as separate items ("1 dose", "once a day") instead of coded timing, plus status, who prescribed each one and why.
   - See upcoming appointments and when each refill is due.
   - Check allergies first, with high-risk ones labelled in words.
@@ -61,7 +65,18 @@ Health check: https://biancabambaci.github.io/Smart-App/health.html shows "OK" w
   - Prescriber and reason looked up by following FHIR references to Practitioner and Condition.
   - Summary counts and a printable layout.
   - Honest missing-data messages and a granted-scopes panel.
+  - Upcoming appointments, and refill due dates from pharmacy fill records.
   - A medicine-focused IPS with patient-facing sharing.
+- **Planned in Week 7, now built:**
+
+  | Planned information | FHIR resource | Shown as |
+  | --- | --- | --- |
+  | The person being cared for | Patient | Name, birth date, age, gender |
+  | Current medicines | MedicationRequest | Medicine name, dose, how often, status |
+  | Who prescribed each medicine | Practitioner | Prescriber name |
+  | Allergies | AllergyIntolerance | Substance, reaction, severity, risk (criticality) |
+  | Upcoming appointments | Appointment | Date and time, reason, status |
+  | When a refill is due | MedicationDispense | Last fill date + days' supply |
 
 ## Requirement 2: FHIR data retrieval and use
 
@@ -80,8 +95,9 @@ Health check: https://biancabambaci.github.io/Smart-App/health.html shows "OK" w
 | Refills | MedicationDispense | `GET MedicationDispense?patient=<id>&_count=200` |
 
 **How the resources relate:**
-- `MedicationRequest.subject` and `AllergyIntolerance.patient` point to the Patient. Searching with `patient=<id>` returns only that person's records.
+- `MedicationRequest.subject`, `AllergyIntolerance.patient`, `MedicationDispense.subject` and `Appointment.participant.actor` point to the Patient. Searching with `patient=<id>` returns only that person's records.
 - Each MedicationRequest points to a **Practitioner** (`requester`) and often to a **Condition** (`reasonReference`). MedBuddy reads each referenced resource once and uses its name or code text.
+- A MedicationDispense records a fill of a medicine. MedBuddy links fills to medicines by the same RxNorm code.
 
 **How the app uses the responses:**
 - `medicineRows()` groups MedicationRequests by `medicationCodeableConcept` code and keeps the newest by `authoredOn`. The current view keeps medicines whose newest `status` is `active` or `on-hold`, and `entered-in-error` is ignored.
@@ -108,7 +124,10 @@ Flow: `launch.html` → `authorize()` → sandbox Patient Login and Approve → 
 
 ## Requirement 4: Accurate and understandable information
 
-- Each medicine is a card styled like a pharmacy label, in Atkinson Hyperlegible, a typeface designed for low-vision readers. Status ("Active", "On hold") and allergy risk ("High risk") are written in words, not shown by colour alone. Dates are shown as recorded. The layout works on a phone, with allergies first.
+- Each medicine is a card styled like a pharmacy label, in Atkinson Hyperlegible, a typeface designed for low-vision readers. Every detail has its own label (Prescribed by, Why, Last prescribed, Refill), set in two aligned columns.
+- Status ("Active", "On hold") and allergy risk ("High risk") are written in words, not shown by colour alone.
+- Dates are written out ("Nov 21, 2023"), and SNOMED's technical tags such as "(disorder)" are removed from condition names.
+- The layout works on a phone, with allergies first.
 - Missing information is never turned into "none":
   - **No allergy records:** "No allergy records were found. That is not the same as 'no known allergies': ask the person or their doctor before any new medicine."
   - **No active prescriptions:** "…does not confirm the person takes no medicines: over-the-counter medicines and prescriptions from other clinics may be missing."
@@ -125,11 +144,11 @@ Flow: `launch.html` → `authorize()` → sandbox Patient Login and Approve → 
 - **Synthetic data:** MedBuddy connects only to the SMART Health IT sandbox, whose patients are generated (Synthea). The page says so. Only synthetic data is ever shared to the public SHL demo server.
 - **Secret protection:** the repository has no secrets. The client ID is public and there is no client secret. The access token lives only in the browser's `sessionStorage` for that tab and is cleared by **Sign out**. It is never logged, committed, put in a URL or shown on screen. The SHL encryption key is generated in the browser for each link and travels only inside the link, never to the server. The SHL `managementToken` is used once and not stored. Demo recordings avoid DevTools storage panels.
 - **Limitations:**
-  - Read-only. Prescriptions only (MedicationRequest), not MedicationStatement or pharmacy dispensing, so over-the-counter medicines and outside prescriptions are missing.
+  - Read-only. The medicine list comes from prescriptions (MedicationRequest). Medicines the person reports taking (MedicationStatement) are not read, so over-the-counter medicines and outside prescriptions can be missing.
   - "Current" means the newest prescription is active or on hold, which is not proof the person still takes the medicine.
   - No drug–allergy or drug–drug interaction checking.
   - Up to 5 pages of prescriptions.
-  - Directions are rebuilt from structured timing only.
+  - Dose and how often come from structured fields. When a prescription only has written directions, MedBuddy shows them as written and does not interpret them.
   - The IPS is assembled in the browser and has not been checked by a validator.
   - Link expiry is set in the link but may not be enforced by the demo server, and links can't be revoked.
   - No passcode.

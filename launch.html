@@ -5,48 +5,82 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Sign in | MedBuddy</title>
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    body { margin: 0; background: #eef4f1; color: #17322e; font: 400 1.0625rem/1.55 "Atkinson Hyperlegible", system-ui, sans-serif; }
+    main { max-width: 40rem; margin: 0 auto; padding: 3rem 1.25rem; }
+    h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); line-height: 1.1; margin: 0 0 0.75rem; letter-spacing: -0.02em; }
+    p { color: #4b6560; }
+    a { color: #0e6b62; }
+    button { font: inherit; font-weight: 700; border-radius: 999px; padding: 0.7rem 1.4rem; cursor: pointer; border: 2px solid #0e6b62; background: #0e6b62; color: #fff; }
+    button:disabled { opacity: 0.6; cursor: default; }
+    :focus-visible { outline: 3px solid #0e6b62; outline-offset: 2px; }
+    .error { color: #a8261b; }
+  </style>
 </head>
 <body>
   <main>
-    <h1>Starting patient sign-in…</h1>
-    <p>You are leaving this page for the SMART sandbox. Sign in there as the patient, then the sandbox sends you back here.</p>
-    <p id="error"></p>
+    <h1>Opening the sign-in page…</h1>
+    <p>MedBuddy is sending you to the SMART Health IT sandbox. Choose the person whose record you want to see and approve access. The sandbox then sends you back to MedBuddy.</p>
+    <p id="error" class="error"></p>
   </main>
   <script>
-    // Patient standalone against the SMART Health IT R4 sandbox.
-    // The sandbox reads the "/sim/..." segment and shows a patient login
-    // because the launch type is patient-standalone (the 3 below).
-    // A different iss on the query string wins, so the SMART Launcher can
-    // still start this same page.
+    // ===== SMART on FHIR settings (Requirement 3) =====
+    //
+    // LAUNCH TYPE: standalone patient launch. The user opens this page
+    // directly (no EHR starts the app). The server address is set here, and
+    // the launch context (which patient) is chosen on the sandbox's login page
+    // because we ask for the launch/patient scope.
+    //
+    // FHIR SERVER BASE URL (iss): the SMART Health IT R4 sandbox. The
+    // "/sim/<options>/" part tells the sandbox to simulate a patient
+    // standalone launch (the 3 below). fhirclient reads
+    // <iss>/.well-known/smart-configuration to discover the sandbox's
+    // authorization and token endpoints.
     var launchOptions = [
       3, "", "", "AUTO",
       0, 0, 0,
       "", "", "", "", "", "", "",
       0, 1, ""
     ];
-
     var sandboxIss = "https://launch.smarthealthit.org/v/r4/sim/"
       + btoa(JSON.stringify(launchOptions)).replace(/=+$/g, "").replace(/\+/g, "-").replace(/\//g, "_")
       + "/fhir";
 
-    // authorize() redirects the browser. Code after it does not run
-    // unless the sandbox cannot be reached.
+    // STARTING AUTHORIZATION: authorize() discovers the endpoints, saves a
+    // random "state", and redirects the browser to the sandbox's authorize
+    // endpoint. Code after it does not run unless the sandbox can't be reached.
     FHIR.oauth2.authorize({
-      // Public client. The sandbox does not require a registered secret.
+      // CLIENT ID: the public name of this app. It is not a secret.
+      // MedBuddy runs in the browser, so it has no client secret, and it
+      // never stores an access token in the code.
       clientId: "my_web_app",
-      // launch/patient asks the sandbox to pick the patient during sign-in.
-      // MedBuddy reads only what a medicine list needs: the person, their
-      // prescriptions, allergies, and the prescriber (Practitioner) and
-      // reason (Condition) each prescription points to, upcoming appointments,
-      // and pharmacy fills (MedicationDispense) for refill dates.
+
+      // SCOPES: what MedBuddy asks to read, for the chosen patient only.
+      //   launch/patient                  pick a patient at sign-in
+      //   openid fhirUser                 who signed in
+      //   patient/Patient.read            name, birth date
+      //   patient/MedicationRequest.read  prescriptions
+      //   patient/AllergyIntolerance.read allergies
+      //   patient/Condition.read          why each medicine was prescribed
+      //   patient/Practitioner.read       who prescribed it
+      //   patient/Appointment.read        upcoming appointments
+      //   patient/MedicationDispense.read pharmacy fills, for refill dates
+      // The sandbox may grant fewer; index.html shows what was granted.
       scope: "launch/patient openid fhirUser patient/Patient.read patient/MedicationRequest.read patient/AllergyIntolerance.read patient/Condition.read patient/Practitioner.read patient/Appointment.read patient/MedicationDispense.read",
-      // Must be this app's index.html. fhir-client turns the relative URL
-      // into the full GitHub Pages URL before sending it.
+
+      // REDIRECT URI: where the sandbox sends the browser back, with
+      // ?code=...&state=... added. fhirclient turns this into
+      // https://biancabambaci.github.io/Smart-App/index.html. It must match
+      // the app's registered address so a code only ever reaches this app.
       redirectUri: "index.html",
+
       iss: sandboxIss
     }).catch(function (error) {
-      document.querySelector("h1").textContent = "Could not start sign-in";
-      document.getElementById("error").textContent = error.message || String(error);
+      document.querySelector("h1").textContent = "The sign-in page did not open";
+      document.getElementById("error").textContent = (error.message || String(error)) + ". Go back to MedBuddy and try again.";
     });
   </script>
 </body>

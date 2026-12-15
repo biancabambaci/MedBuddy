@@ -52,6 +52,7 @@
     /* Two columns: medicines, then a side column */
     .layout { display: grid; grid-template-columns: minmax(0, 1fr) 21rem; gap: 2rem; margin-top: 1.75rem; align-items: start; }
     .side { display: grid; gap: 1.5rem; }
+    .meds-section { padding-top: calc(1.1rem + 2px); }
     h2 { font-size: 1.35rem; margin: 0 0 0.6rem; }
     .lead { color: var(--ink-soft); margin: 0 0 0.9rem; font-size: 0.97rem; }
 
@@ -77,14 +78,14 @@
     .status { flex: none; font-size: 0.85rem; font-weight: 700; padding: 0.15rem 0.65rem; border-radius: var(--radius-chip); background: var(--rx-wash); color: var(--rx); }
     .hold .status { background: var(--hold-wash); color: var(--hold); }
     .off .status { background: var(--paper); color: var(--ink-soft); }
-    .dose { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.65rem 0 0.5rem; }
+    .dose { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.6rem 0 0; }
     .dose span { border: 1.5px solid var(--ink); border-radius: var(--radius-chip); padding: 0.15rem 0.7rem; font-weight: 700; font-size: 0.97rem; }
     .dose span.missing { border-style: dashed; border-color: var(--ink-soft); color: var(--ink-soft); font-weight: 400; }
-    .directions { margin: 0 0 0.5rem; font-style: italic; }
-    .meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0.25rem 1.25rem; margin: 0; font-size: 0.95rem; }
-    .meta div { display: flex; gap: 0.35rem; }
-    .meta dt { color: var(--ink-soft); }
-    .meta dd { margin: 0; }
+    .directions { margin: 0.55rem 0 0; }
+    .directions span { color: var(--ink-soft); }
+    .meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem 1.5rem; margin: 0.85rem 0 0; padding-top: 0.75rem; border-top: 1px solid var(--rule); }
+    .meta dt { color: var(--ink-soft); font-size: 0.85rem; line-height: 1.3; }
+    .meta dd { margin: 0; font-size: 0.98rem; line-height: 1.4; }
 
     /* Side panels */
     .panel { background: var(--label); border-radius: var(--radius-card); padding: 1.1rem 1.15rem; }
@@ -228,11 +229,17 @@
     var cameBackFromAuth = params.has("code") || params.has("error") || params.has("state");
     var data = null;
 
-    // SMART step 2 of 2 (step 1 is FHIR.oauth2.authorize() in launch.html).
-    // ready() reads ?code=...&state=... from this page's URL, checks the state,
-    // and POSTs the code to the sandbox's token endpoint. It gets back an
-    // access token, the granted scopes and the patient id (launch context),
-    // keeps them in sessionStorage, and returns a client for FHIR requests.
+    // ===== COMPLETING AUTHORIZATION (Requirement 3) =====
+    // Step 1 was FHIR.oauth2.authorize() in launch.html. The sandbox sent the
+    // browser back here as index.html?code=...&state=...
+    // FHIR.oauth2.ready():
+    //   1. reads the authorization code and state from this page's address
+    //   2. checks the state matches the one saved before sign-in
+    //   3. POSTs the code to the sandbox's token endpoint (code -> token exchange)
+    //   4. receives the access token, the granted scopes and the patient id
+    //      (the launch context), and keeps them in sessionStorage, never in code
+    //   5. returns a client whose requests send "Authorization: Bearer <token>"
+    // After a page reload, ready() reuses the saved session instead.
     if (cameBackFromAuth || sessionStorage.getItem("SMART_KEY")) {
       document.getElementById("signed-out").hidden = true;
       document.getElementById("loading").hidden = false;
@@ -532,7 +539,7 @@
       dose.appendChild(el("span", d ? "" : "missing", d || "Dose not recorded"));
       dose.appendChild(el("span", often ? "" : "missing", often || (written ? "See directions" : "How often not recorded")));
       li.appendChild(dose);
-      if (written) li.appendChild(el("p", "directions", "“" + written + "”"));
+      if (written) { var dir = el("p", "directions"); dir.appendChild(el("span", "", "Directions on the prescription: ")); dir.appendChild(document.createTextNode(written)); li.appendChild(dir); }
 
       var meta = el("dl", "meta");
       addMeta(meta, "Prescribed by", prescriber(m));
@@ -559,7 +566,8 @@
         var rx = (a.reaction || [])[0] || {};
         var li = el("li");
         li.appendChild(el("b", "", codeText(a.code) || "Unnamed substance"));
-        li.appendChild(el("small", "", "Reaction: " + ((rx.manifestation || []).map(codeText).filter(Boolean).join(", ") || "not recorded") + (rx.severity ? " (" + rx.severity + ")" : "")));
+        li.appendChild(el("small", "", "Reaction: " + ((rx.manifestation || []).map(codeText).filter(Boolean).join(", ") || "not recorded")));
+        li.appendChild(el("small", "", "Severity: " + (rx.severity ? capitalize(rx.severity) : "not recorded")));
         li.appendChild(el("small", "", "Status: " + (codeText(a.clinicalStatus) || "not recorded")));
         li.appendChild(el("span", "flag" + (a.criticality === "high" ? " high" : ""), riskWord(a.criticality)));
         list.appendChild(li);
@@ -617,7 +625,7 @@
 
     function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
     function notice(text) { return el("p", "notice", text); }
-    function addMeta(dl, term, value) { var div = el("div"); div.appendChild(el("dt", "", term + ":")); div.appendChild(el("dd", "", value)); dl.appendChild(div); }
+    function addMeta(dl, term, value) { var div = el("div"); div.appendChild(el("dt", "", term)); div.appendChild(el("dd", "", value)); dl.appendChild(div); }
 
     // ---------- Sharing: IPS + SMART Health Link ----------
 
@@ -724,11 +732,13 @@
 
     // ---------- Small helpers ----------
 
+    // A coded value as words: .text, else coding[0].display, else the code.
+    // SNOMED adds tags such as "(disorder)" for computers; they are dropped.
     function codeText(c) {
       if (!c) return "";
-      if (c.text) return c.text;
       var coding = (c.coding || [])[0];
-      return (coding && (coding.display || coding.code)) || "";
+      var words = c.text || (coding && (coding.display || coding.code)) || "";
+      return words.replace(/\s*\((disorder|finding|situation|procedure|substance|morphologic abnormality|observable entity|qualifier value|regime\/therapy)\)\s*$/i, "");
     }
     function codeKey(c) { var coding = (c && c.coding || [])[0]; return coding ? (coding.system || "") + "|" + coding.code : ""; }
     function round(n) { return Number.isInteger(n) ? String(n) : String(Math.round(n * 10) / 10); }
