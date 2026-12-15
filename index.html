@@ -409,7 +409,7 @@
     // requester.display, else the referenced Practitioner's name.
     function prescriber(m) {
       if (!m.requester) return "Not recorded";
-      if (m.requester.display) return m.requester.display;
+      if (m.requester.display) return m.requester.display.replace(/(\D)\d+\b/g, "$1");
       var p = data.lookup[m.requester.reference];
       return p ? humanName(p.name) : "Not available";
     }
