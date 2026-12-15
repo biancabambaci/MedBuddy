@@ -81,7 +81,7 @@
     .dose { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.6rem 0 0; }
     .dose span { border: 1.5px solid var(--ink); border-radius: var(--radius-chip); padding: 0.15rem 0.7rem; font-weight: 700; font-size: 0.97rem; }
     .dose span.missing { border-style: dashed; border-color: var(--ink-soft); color: var(--ink-soft); font-weight: 400; }
-    .directions { margin: 0.55rem 0 0; }
+    .directions { margin: 0.6rem 0 0; line-height: 1.45; }
     .directions span { color: var(--ink-soft); }
     .meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem 1.5rem; margin: 0.85rem 0 0; padding-top: 0.75rem; border-top: 1px solid var(--rule); }
     .meta dt { color: var(--ink-soft); font-size: 0.85rem; line-height: 1.3; }
@@ -534,12 +534,16 @@
       top.appendChild(el("span", "status", statusWord(status)));
       li.appendChild(top);
 
-      var dose = el("div", "dose");
+      // Dose and how often as chips when the record has them as data.
+      // If the prescription only has written directions, show those instead.
       var d = doseText(m), often = howOften(m), written = writtenDirections(m);
-      dose.appendChild(el("span", d ? "" : "missing", d || "Dose not recorded"));
-      dose.appendChild(el("span", often ? "" : "missing", often || (written ? "See directions" : "How often not recorded")));
-      li.appendChild(dose);
-      if (written) { var dir = el("p", "directions"); dir.appendChild(el("span", "", "Directions on the prescription: ")); dir.appendChild(document.createTextNode(written)); li.appendChild(dir); }
+      if (d || often || !written) {
+        var dose = el("div", "dose");
+        dose.appendChild(el("span", d ? "" : "missing", d || "Dose not recorded"));
+        dose.appendChild(el("span", often ? "" : "missing", often || "How often not recorded"));
+        li.appendChild(dose);
+      }
+      if (written) { var dir = el("p", "directions"); dir.appendChild(el("span", "", "How to take: ")); dir.appendChild(el("strong", "", written)); li.appendChild(dir); }
 
       var meta = el("dl", "meta");
       addMeta(meta, "Prescribed by", prescriber(m));

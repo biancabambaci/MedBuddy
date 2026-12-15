@@ -23,7 +23,7 @@ Steps:
 **A successful launch shows:**
 - A yellow "Synthetic test data" banner.
 - **Medicines for** the person's name, with their age, birth date and gender, and three numbers: current medicines, high-risk allergies, and the next appointment date.
-- **Medicines**, with a choice between *Current* and *All on record*, and a **Print for the pharmacy** button. Each medicine card shows its dose, how often, status, who prescribed it, why, when it was last prescribed, and its refill. When the prescription only has written directions, they appear as "Directions on the prescription: …".
+- **Medicines**, with a choice between *Current* and *All on record*, and a **Print for the pharmacy** button. Each medicine card shows its dose, how often, status, who prescribed it, why, when it was last prescribed, and its refill. When the prescription only has written directions, they appear as "How to take: …" instead of the dose and how-often chips.
 - **Allergies**, **Upcoming appointments**, **Share with a clinic** (a **Create QR code** button) and **Access MedBuddy was given** (the granted scopes).
 - On a phone, Allergies come first, then Medicines.
 
