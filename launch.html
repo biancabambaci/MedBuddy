@@ -37,8 +37,9 @@
       // launch/patient asks the sandbox to pick the patient during sign-in.
       // MedBuddy reads only what a medicine list needs: the person, their
       // prescriptions, allergies, and the prescriber (Practitioner) and
-      // reason (Condition) each prescription points to.
-      scope: "launch/patient openid fhirUser patient/Patient.read patient/MedicationRequest.read patient/AllergyIntolerance.read patient/Condition.read patient/Practitioner.read",
+      // reason (Condition) each prescription points to, upcoming appointments,
+      // and pharmacy fills (MedicationDispense) for refill dates.
+      scope: "launch/patient openid fhirUser patient/Patient.read patient/MedicationRequest.read patient/AllergyIntolerance.read patient/Condition.read patient/Practitioner.read patient/Appointment.read patient/MedicationDispense.read",
       // Must be this app's index.html. fhir-client turns the relative URL
       // into the full GitHub Pages URL before sending it.
       redirectUri: "index.html",

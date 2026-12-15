@@ -3,129 +3,225 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>MedBuddy | Medicines for the person you care for</title>
+  <title>MedBuddy</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/fhirclient@3.0.1/bundle/fhir-client.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
   <style>
-    :root { --ink: #1c1c1a; --quiet: #545450; --line: #d8d8d3; --page: #f6f6f3; --card: #fff; --accent: #1f5f8b;
-            --warn-bg: #fff4dc; --warn-ink: #6a4700; --risk-bg: #fdeaea; --risk-ink: #8a1f1f; }
+    :root {
+      --ink: #17322e;        /* deep pharmacy green, all text */
+      --ink-soft: #4b6560;   /* supporting text */
+      --paper: #eef4f1;      /* page */
+      --label: #ffffff;      /* cards, like a pharmacy label */
+      --rx: #0e6b62;         /* active medicines, buttons */
+      --rx-wash: #d9ede8;
+      --hold: #a2580a; --hold-wash: #fdf0d8;
+      --risk: #a8261b; --risk-wash: #fbe7e4;
+      --rule: #cfdcd7;
+      --radius-card: 14px; --radius-chip: 999px;
+    }
     * { box-sizing: border-box; }
-    body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: var(--page); margin: 0; line-height: 1.5; font-size: 1rem; }
-    main { max-width: 50rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
-    header.app { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; flex-wrap: wrap; }
-    h1 { font-size: 1.6rem; margin: 0; }
-    h2 { font-size: 1.15rem; margin: 0 0 0.5rem; }
-    .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 1rem 1.15rem; margin-top: 1rem; }
-    .muted { color: var(--quiet); font-size: 0.92rem; margin: 0.2rem 0 0.6rem; overflow-wrap: anywhere; }
-    .banner { background: var(--warn-bg); color: var(--warn-ink); border-radius: 8px; padding: 0.55rem 0.8rem; margin-top: 1rem; font-size: 0.92rem; }
-    .notice { background: var(--warn-bg); color: var(--warn-ink); border-radius: 8px; padding: 0.5rem 0.75rem; margin: 0.3rem 0; }
-    .error { background: var(--risk-bg); color: var(--risk-ink); border-radius: 8px; padding: 0.6rem 0.8rem; }
-    dl.identity { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.4rem 1rem; margin: 0; }
-    dl.identity dt { font-size: 0.8rem; color: var(--quiet); }
-    dl.identity dd { margin: 0; font-weight: 600; }
-    .stats { display: flex; gap: 0.75rem; flex-wrap: wrap; margin: 0.5rem 0 0; }
-    .stat { background: var(--page); border-radius: 8px; padding: 0.45rem 0.75rem; font-size: 0.92rem; }
-    .stat strong { font-size: 1.1rem; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
-    th, td { text-align: left; padding: 0.5rem 0.6rem 0.5rem 0; border-bottom: 1px solid var(--line); vertical-align: top; }
-    thead th { font-size: 0.8rem; color: var(--quiet); font-weight: 600; }
-    tbody th { font-weight: 600; }
-    td[data-label="Last prescribed"], td[data-label="First"], td[data-label="Most recent"] { white-space: nowrap; }
-    .tag { display: inline-block; border: 1px solid var(--line); border-radius: 999px; padding: 0 0.55rem; font-size: 0.8rem; white-space: nowrap; }
-    .tag.high { border-color: var(--risk-ink); color: var(--risk-ink); background: var(--risk-bg); font-weight: 600; }
-    .controls { display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; margin: 0.4rem 0 0.6rem; }
-    fieldset { border: 0; padding: 0; margin: 0; display: flex; gap: 0.9rem; flex-wrap: wrap; }
-    legend { font-size: 0.85rem; color: var(--quiet); margin-bottom: 0.2rem; }
-    button { font: inherit; padding: 0.45rem 0.9rem; border: 1px solid var(--accent); color: var(--accent); background: #fff; border-radius: 8px; cursor: pointer; }
-    button.primary { background: var(--accent); color: #fff; }
-    a { color: var(--accent); }
-    textarea { width: 100%; min-height: 4.5rem; font: inherit; font-size: 0.85rem; }
-    #qr { display: none; margin-top: 0.75rem; }
-    @media (max-width: 36rem) {
-      table thead { display: none; }
-      table tr { display: block; border-bottom: 1px solid var(--line); padding: 0.4rem 0; }
-      table th, table td { display: block; border: 0; padding: 0.1rem 0; }
-      table td::before { content: attr(data-label) ": "; color: var(--quiet); font-size: 0.85rem; }
+    html { -webkit-text-size-adjust: 100%; }
+    body { margin: 0; background: var(--paper); color: var(--ink);
+      font: 400 1.0625rem/1.55 "Atkinson Hyperlegible", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+    a { color: var(--rx); }
+    :focus-visible { outline: 3px solid var(--rx); outline-offset: 2px; border-radius: 4px; }
+    .wrap { max-width: 68rem; margin: 0 auto; padding: 0 1.25rem 4rem; }
+
+    /* Top bar */
+    .bar { display: flex; justify-content: space-between; align-items: center; padding: 1rem 0; }
+    .brand { display: flex; align-items: center; gap: 0.55rem; font-weight: 700; font-size: 1.15rem; text-decoration: none; color: var(--ink); }
+    .brand svg { width: 1.6rem; height: 1.6rem; }
+
+    /* Hero: the person comes first */
+    .hero { padding: 1.5rem 0 1.25rem; border-bottom: 2px solid var(--ink); }
+    .hero h1 { font-size: clamp(2rem, 5vw, 3.25rem); line-height: 1.05; margin: 0; letter-spacing: -0.02em; }
+    .hero h1 span { display: block; font-size: 0.42em; font-weight: 400; color: var(--ink-soft); letter-spacing: 0; margin-bottom: 0.35rem; }
+    .facts { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; margin: 0.75rem 0 0; padding: 0; list-style: none; color: var(--ink-soft); }
+    .facts strong { color: var(--ink); }
+    .glance { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.75rem; margin-top: 1.25rem; }
+    .glance div { background: var(--label); border-radius: var(--radius-card); padding: 0.8rem 1rem; }
+    .glance b { display: block; font-size: 1.9rem; line-height: 1.1; }
+    .glance small { color: var(--ink-soft); font-size: 0.95rem; }
+    .glance .risk b { color: var(--risk); }
+
+    .banner { margin: 1rem 0 0; font-size: 0.95rem; color: var(--hold); }
+
+    /* Two columns: medicines, then a side column */
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 21rem; gap: 2rem; margin-top: 1.75rem; align-items: start; }
+    .side { display: grid; gap: 1.5rem; }
+    h2 { font-size: 1.35rem; margin: 0 0 0.6rem; }
+    .lead { color: var(--ink-soft); margin: 0 0 0.9rem; font-size: 0.97rem; }
+
+    /* Controls */
+    .controls { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 0.9rem; }
+    .toggle { display: inline-flex; background: var(--label); border-radius: var(--radius-chip); padding: 0.25rem; border: 1px solid var(--rule); }
+    .toggle input { position: absolute; opacity: 0; pointer-events: none; }
+    .toggle label { padding: 0.4rem 0.95rem; border-radius: var(--radius-chip); cursor: pointer; font-size: 0.97rem; }
+    .toggle input:checked + label { background: var(--ink); color: #fff; }
+    .toggle input:focus-visible + label { outline: 3px solid var(--rx); outline-offset: 1px; }
+    button { font: inherit; font-weight: 700; border-radius: var(--radius-chip); padding: 0.55rem 1.15rem; cursor: pointer; border: 2px solid var(--rx); background: transparent; color: var(--rx); }
+    button.solid { background: var(--rx); color: #fff; }
+    button:hover { filter: brightness(0.92); }
+
+    /* Medicine card: a pharmacy label */
+    .meds { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
+    .med { background: var(--label); border-radius: var(--radius-card); padding: 1rem 1.15rem 1rem 1.4rem; position: relative; overflow: hidden; }
+    .med::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 6px; background: var(--rx); }
+    .med.hold::before { background: var(--hold); }
+    .med.off::before { background: var(--rule); }
+    .med-top { display: flex; justify-content: space-between; gap: 1rem; align-items: start; }
+    .med h3 { margin: 0; font-size: 1.15rem; line-height: 1.3; }
+    .status { flex: none; font-size: 0.85rem; font-weight: 700; padding: 0.15rem 0.65rem; border-radius: var(--radius-chip); background: var(--rx-wash); color: var(--rx); }
+    .hold .status { background: var(--hold-wash); color: var(--hold); }
+    .off .status { background: var(--paper); color: var(--ink-soft); }
+    .dose { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.65rem 0 0.5rem; }
+    .dose span { border: 1.5px solid var(--ink); border-radius: var(--radius-chip); padding: 0.15rem 0.7rem; font-weight: 700; font-size: 0.97rem; }
+    .dose span.missing { border-style: dashed; border-color: var(--ink-soft); color: var(--ink-soft); font-weight: 400; }
+    .directions { margin: 0 0 0.5rem; font-style: italic; }
+    .meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: 0.25rem 1.25rem; margin: 0; font-size: 0.95rem; }
+    .meta div { display: flex; gap: 0.35rem; }
+    .meta dt { color: var(--ink-soft); }
+    .meta dd { margin: 0; }
+
+    /* Side panels */
+    .panel { background: var(--label); border-radius: var(--radius-card); padding: 1.1rem 1.15rem; }
+    .panel.allergy { border: 2px solid var(--risk); }
+    .panel.allergy h2 { color: var(--risk); }
+    .items { list-style: none; margin: 0; padding: 0; }
+    .items li { padding: 0.6rem 0; border-top: 1px solid var(--rule); }
+    .items li:first-child { border-top: 0; padding-top: 0; }
+    .items b { display: block; }
+    .items small { color: var(--ink-soft); font-size: 0.93rem; display: block; }
+    .flag { display: inline-block; margin-top: 0.25rem; font-size: 0.82rem; font-weight: 700; border-radius: var(--radius-chip); padding: 0.05rem 0.6rem; background: var(--paper); color: var(--ink-soft); }
+    .flag.high { background: var(--risk-wash); color: var(--risk); }
+    .when { font-weight: 700; }
+
+    .notice { background: var(--hold-wash); color: #6b3c06; border-radius: 10px; padding: 0.65rem 0.85rem; margin: 0; font-size: 0.95rem; }
+    .error { background: var(--risk-wash); color: var(--risk); border-radius: 10px; padding: 0.75rem 0.9rem; }
+
+    /* Share */
+    textarea { width: 100%; min-height: 4.5rem; font: 0.85rem/1.4 "Atkinson Hyperlegible", system-ui, sans-serif; border: 1px solid var(--rule); border-radius: 8px; padding: 0.5rem; margin-top: 0.5rem; }
+    #qr { display: none; margin-top: 0.75rem; background: #fff; padding: 0.5rem; width: max-content; }
+    details { margin-top: 0.25rem; }
+    summary { cursor: pointer; color: var(--ink-soft); }
+    details ul { padding-left: 1.1rem; margin: 0.5rem 0 0; font-size: 0.9rem; overflow-wrap: anywhere; }
+    .source { color: var(--ink-soft); font-size: 0.85rem; overflow-wrap: anywhere; margin-top: 2.5rem; }
+
+    /* Signed-out */
+    .welcome { padding: 3rem 0 2rem; max-width: 40rem; }
+    .welcome h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); line-height: 1.05; margin: 0 0 1rem; letter-spacing: -0.02em; }
+    .welcome p { font-size: 1.15rem; color: var(--ink-soft); }
+    .welcome .go { display: inline-block; margin-top: 0.75rem; background: var(--rx); color: #fff; font-weight: 700; padding: 0.75rem 1.5rem; border-radius: var(--radius-chip); text-decoration: none; }
+    .welcome .small { font-size: 0.95rem; margin-top: 1.25rem; }
+
+    @media (max-width: 56rem) {
+      /* One column: allergies first, then medicines, then the rest. */
+      .layout { grid-template-columns: 1fr; gap: 1.5rem; }
+      .side { display: contents; }
+      .panel.allergy { order: 1; }
+      .meds-section { order: 2; }
+      .appts-panel { order: 3; }
+      .share-panel { order: 4; }
+      .access { order: 5; }
+    }
+    @media (max-width: 34rem) {
+      .glance { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+      .glance div { padding: 0.6rem 0.65rem; }
+      .glance b { font-size: 1.2rem; }
+      .glance small { font-size: 0.82rem; line-height: 1.25; display: block; }
     }
     @media print {
       body { background: #fff; }
-      .no-print, #signed-out, #share-card, #access-card, .controls { display: none !important; }
-      .card { border: 0; padding: 0; }
+      .bar, .controls button, .toggle, .share-panel, .access, .banner, .source, #signed-out { display: none !important; }
+      .layout { grid-template-columns: 1fr; }
+      .med, .panel { border: 1px solid #999; break-inside: avoid; }
     }
   </style>
 </head>
 <body>
-  <main>
-    <header class="app">
-      <h1>MedBuddy</h1>
-      <p class="muted">Keep track of the medicines of someone you care for.</p>
+  <div class="wrap">
+    <header class="bar">
+      <a class="brand" href="./" aria-label="MedBuddy home">
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="11" width="26" height="10" rx="5" fill="#0e6b62"/><rect x="16" y="11" width="13" height="10" rx="5" fill="#ffffff" stroke="#0e6b62" stroke-width="2"/></svg>
+        MedBuddy
+      </a>
+      <a href="./" id="sign-out" hidden>Sign out</a>
     </header>
 
-    <section id="signed-out" class="card" aria-labelledby="h-welcome">
-      <h2 id="h-welcome">Welcome</h2>
-      <p>Sign in with the record of the person you care for. MedBuddy shows their current medicines, how to take them, who prescribed them and why, next to their allergies. You can print the list or share it with a clinic as a QR code.</p>
-      <ul>
-        <li><a href="./launch.html">Sign in</a></li>
-        <li><a href="./health.html">Health check</a></li>
-      </ul>
+    <section id="signed-out" class="welcome">
+      <h1>Every medicine, in one place.</h1>
+      <p>For caregivers. Sign in with the record of the person you look after to see their current medicines, how to take each one, who prescribed it and why, their allergies and upcoming appointments.</p>
+      <a class="go" href="./launch.html">Sign in to the record</a>
+      <p class="small"><a href="./launch/launch.html">Choose any sample patient</a> &nbsp;|&nbsp; <a href="./health.html">Health check</a></p>
     </section>
 
-    <p id="loading" class="muted" role="status" aria-live="polite" hidden>Loading the medicine list…</p>
+    <p id="loading" role="status" aria-live="polite" hidden>Loading the medicine list…</p>
     <p id="page-error" class="error" role="alert" hidden></p>
 
     <div id="record" hidden>
-      <p class="banner no-print">Synthetic test data from the SMART Health IT sandbox. Not a real person and not medical advice: always follow the prescriber's and pharmacist's instructions.</p>
-
-      <section class="card" aria-labelledby="h-person">
-        <h2 id="h-person">Caring for</h2>
-        <dl class="identity">
-          <div><dt>Name</dt><dd id="p-name"></dd></div>
-          <div><dt>Birth date</dt><dd id="p-birth"></dd></div>
-          <div><dt>Age</dt><dd id="p-age"></dd></div>
-          <div><dt>Gender</dt><dd id="p-gender"></dd></div>
-        </dl>
-        <div class="stats" id="stats"></div>
-        <p id="source" class="muted"></p>
+      <section class="hero" aria-labelledby="who">
+        <h1 id="who"><span>Medicines for</span><b id="p-name"></b></h1>
+        <ul class="facts">
+          <li>Age <strong id="p-age"></strong></li>
+          <li>Born <strong id="p-birth"></strong></li>
+          <li>Gender <strong id="p-gender"></strong></li>
+        </ul>
+        <div class="glance" id="glance"></div>
+        <p class="banner">Synthetic test data from the SMART Health IT sandbox. Not medical advice: follow the prescriber's and pharmacist's instructions.</p>
       </section>
 
-      <section class="card" aria-labelledby="h-allergies">
-        <h2 id="h-allergies">Allergies to check before any new medicine</h2>
-        <div id="allergies"></div>
-      </section>
+      <div class="layout">
+        <section class="meds-section" aria-labelledby="h-meds">
+          <h2 id="h-meds">Medicines</h2>
+          <div class="controls">
+            <div class="toggle" role="radiogroup" aria-label="Which medicines to show">
+              <input type="radio" name="view" id="v-current" value="current" checked><label for="v-current">Current</label>
+              <input type="radio" name="view" id="v-all" value="all"><label for="v-all">All on record</label>
+            </div>
+            <button type="button" id="print">Print for the pharmacy</button>
+          </div>
+          <p class="lead" id="meds-note"></p>
+          <div id="meds"></div>
+        </section>
 
-      <section class="card" aria-labelledby="h-meds">
-        <h2 id="h-meds">Medicines</h2>
-        <div class="controls">
-          <fieldset>
-            <legend>Show</legend>
-            <label><input type="radio" name="view" value="current" checked> Current medicines</label>
-            <label><input type="radio" name="view" value="all"> All medicines on record</label>
-          </fieldset>
-          <button type="button" id="print">Print list for the pharmacy</button>
-        </div>
-        <p id="meds-note" class="muted"></p>
-        <div id="meds"></div>
-      </section>
+        <aside class="side">
+          <section class="panel allergy" aria-labelledby="h-allergies">
+            <h2 id="h-allergies">Allergies</h2>
+            <p class="lead">Check these before any new medicine.</p>
+            <div id="allergies"></div>
+          </section>
 
-      <section class="card no-print" id="share-card" aria-labelledby="h-share">
-        <h2 id="h-share">Share with a clinic (SMART Health Link)</h2>
-        <p class="muted">Puts the current medicines, allergies and the reasons for each medicine into an International Patient Summary, encrypts it, hosts the encrypted file on the public SHL demo server, and shows a QR code the clinic can scan instead of asking you to write the list out again.</p>
-        <p><button type="button" class="primary" id="share">Create health link</button></p>
-        <p id="share-status" class="muted" role="status" aria-live="polite"></p>
-        <textarea id="share-link" hidden readonly aria-label="SMART Health Link"></textarea>
-        <p id="share-open" hidden><a id="share-open-link" target="_blank" rel="noopener">Open what the clinic will see</a></p>
-        <div id="qr" role="img" aria-label="QR code for the SMART Health Link"></div>
-      </section>
+          <section class="panel appts-panel" aria-labelledby="h-appts">
+            <h2 id="h-appts">Upcoming appointments</h2>
+            <div id="appointments"></div>
+          </section>
 
-      <section class="card no-print" id="access-card" aria-labelledby="h-access">
-        <h2 id="h-access">Access MedBuddy was given</h2>
-        <p class="muted">The scopes the sandbox granted at sign-in. They can be fewer than MedBuddy asked for.</p>
-        <ul id="scopes"></ul>
-      </section>
+          <section class="panel share-panel" aria-labelledby="h-share">
+            <h2 id="h-share">Share with a clinic</h2>
+            <p class="lead">Creates a QR code the clinic can scan instead of asking you to write the list out. It holds the current medicines, allergies and reasons, encrypted.</p>
+            <button type="button" class="solid" id="share">Create QR code</button>
+            <p id="share-status" class="lead" role="status" aria-live="polite" style="margin-top:0.75rem"></p>
+            <div id="qr" role="img" aria-label="QR code for the SMART Health Link"></div>
+            <p id="share-open" hidden><a id="share-open-link" target="_blank" rel="noopener">Open what the clinic will see</a></p>
+            <textarea id="share-link" hidden readonly aria-label="SMART Health Link"></textarea>
+          </section>
 
-      <p class="no-print"><a href="./" id="sign-out">Sign out</a></p>
+          <section class="panel access" aria-labelledby="h-access">
+            <h2 id="h-access">Access MedBuddy was given</h2>
+            <details>
+              <summary>Show the scopes the sandbox granted</summary>
+              <ul id="scopes"></ul>
+            </details>
+          </section>
+        </aside>
+      </div>
+
+      <p class="source" id="source"></p>
     </div>
-  </main>
+  </div>
 
   <script>
     var params = new URLSearchParams(location.search);
@@ -147,7 +243,7 @@
       .catch(function (error) {
         document.getElementById("loading").hidden = true;
         document.getElementById("signed-out").hidden = false;
-        if (cameBackFromAuth) showPageError("Sign-in did not finish (" + ((error && error.message) || error) + "). Please start again from Sign in.");
+        if (cameBackFromAuth) showPageError("Sign-in did not finish (" + ((error && error.message) || error) + "). Start again with Sign in to the record.");
       });
 
     document.getElementById("sign-out").addEventListener("click", function (event) {
@@ -161,24 +257,31 @@
     document.getElementById("print").addEventListener("click", function () { window.print(); });
     document.getElementById("share").addEventListener("click", function () {
       createHealthLink().catch(function (error) {
-        document.getElementById("share-status").textContent = "Could not create the link: " + (error.message || String(error));
+        document.getElementById("share-status").textContent = "The QR code was not created: " + (error.message || String(error)) + ". Try again.";
       });
     });
 
     // ---------- Loading data ----------
 
     // Requests, all for client.patient.id (the person chosen at sign-in):
-    //   Patient/<id>, MedicationRequest?patient=<id>, AllergyIntolerance?patient=<id>
-    // then follows each MedicationRequest's references: requester -> Practitioner
+    //   Patient/<id>
+    //   MedicationRequest?patient=<id>      prescriptions
+    //   AllergyIntolerance?patient=<id>     allergies
+    //   Appointment?patient=<id>&date=ge<today>   upcoming appointments
+    //   MedicationDispense?patient=<id>     pharmacy fills, for refill dates
+    // then follows each prescription's references: requester -> Practitioner
     // (who prescribed it) and reasonReference -> Condition (why).
     // client.request() sends "Authorization: Bearer <access token>" every time.
     function loadEverything(client) {
       var id = encodeURIComponent(client.patient.id);
       var granted = grantedScopes(client);
+      var today = new Date().toISOString().slice(0, 10);
       return Promise.all([
         client.patient.read(),
         search(client, granted, "MedicationRequest", "MedicationRequest?patient=" + id + "&_count=200"),
-        search(client, granted, "AllergyIntolerance", "AllergyIntolerance?patient=" + id + "&_count=100")
+        search(client, granted, "AllergyIntolerance", "AllergyIntolerance?patient=" + id + "&_count=100"),
+        search(client, granted, "Appointment", "Appointment?patient=" + id + "&date=ge" + today + "&_sort=date&_count=20"),
+        search(client, granted, "MedicationDispense", "MedicationDispense?patient=" + id + "&_count=200")
       ]).then(function (rows) {
         var meds = rows[1];
         var refs = [];
@@ -194,6 +297,8 @@
             patient: rows[0],
             meds: meds,
             allergies: rows[2],
+            appointments: rows[3],
+            dispenses: rows[4],
             lookup: lookup
           };
         });
@@ -232,7 +337,7 @@
 
     // Reads each referenced Practitioner and Condition once, e.g.
     // GET Practitioner/abc. A failed or not-granted lookup is skipped,
-    // and the table then says the prescriber or reason is not available.
+    // and the card then says the prescriber or reason is not available.
     function resolveAll(client, granted, refs) {
       var unique = refs.filter(function (r, i) { return refs.indexOf(r) === i && /^(Practitioner|Condition)\//.test(r); });
       var lookup = {};
@@ -254,7 +359,7 @@
       requests.forEach(function (m) {
         if (m.status === "entered-in-error") return;
         var key = codeKey(m.medicationCodeableConcept) || medicineName(m);
-        var g = byMed[key] || (byMed[key] = { latest: m, count: 0, first: m.authoredOn });
+        var g = byMed[key] || (byMed[key] = { key: key, latest: m, count: 0, first: m.authoredOn });
         g.count += 1;
         if (String(m.authoredOn || "") > String(g.latest.authoredOn || "")) g.latest = m;
         if (m.authoredOn && (!g.first || m.authoredOn < g.first)) g.first = m.authoredOn;
@@ -265,21 +370,31 @@
       return rows;
     }
 
-    // Reads dosageInstruction[0]: text if present, otherwise builds it from
-    // doseAndRate.doseQuantity, timing.repeat (frequency, period, periodUnit)
-    // and asNeededBoolean. Example: "1 dose, once a day".
-    function howToTake(m) {
+    // Dose: dosageInstruction[0].doseAndRate[0].doseQuantity, e.g. "1 tablet".
+    function doseText(m) {
       var d = (m.dosageInstruction || [])[0];
-      if (!d) return "Directions not recorded";
-      if (d.text) return d.text;
-      var parts = [];
-      var dr = (d.doseAndRate || [])[0];
+      var dr = d && (d.doseAndRate || [])[0];
       var q = dr && dr.doseQuantity;
-      if (q && q.value != null) parts.push(round(q.value) + " " + (q.unit || (q.value === 1 ? "dose" : "doses")));
+      if (!q || q.value == null) return null;
+      return round(q.value) + " " + (q.unit || (q.value === 1 ? "dose" : "doses"));
+    }
+
+    // How often: dosageInstruction[0].timing.repeat (frequency, period,
+    // periodUnit) and asNeededBoolean, e.g. "once a day", "only when needed".
+    function howOften(m) {
+      var d = (m.dosageInstruction || [])[0];
+      if (!d) return null;
       var rep = d.timing && d.timing.repeat;
+      var parts = [];
       if (rep && rep.frequency && rep.period && rep.periodUnit) parts.push(frequencyText(rep.frequency, rep.period, rep.periodUnit));
       if (d.asNeededBoolean || d.asNeededCodeableConcept) parts.push("only when needed");
-      return parts.length ? capitalize(parts.join(", ")) : "Directions not recorded";
+      return parts.length ? parts.join(", ") : null;
+    }
+
+    // Written directions: dosageInstruction[0].text, when the record has it.
+    function writtenDirections(m) {
+      var d = (m.dosageInstruction || [])[0];
+      return (d && d.text) || null;
     }
 
     var UNIT_WORDS = { s: "second", min: "minute", h: "hour", d: "day", wk: "week", mo: "month", a: "year" };
@@ -310,6 +425,23 @@
       return words.join(", ") || "Not recorded";
     }
 
+    // Refill: the newest MedicationDispense for this medicine (same RxNorm
+    // code). Reads whenHandedOver and daysSupply; due = handed over + days.
+    function refillText(group) {
+      var r = data.dispenses;
+      if (r.status === "not-granted") return "Not available (no access to pharmacy fills)";
+      if (r.status === "error") return "Not available (pharmacy fills could not be loaded)";
+      var fills = r.items.filter(function (d) { return codeKey(d.medicationCodeableConcept) === group.key; });
+      if (!fills.length) return "No pharmacy fill records";
+      fills.sort(function (a, b) { return String(b.whenHandedOver || "").localeCompare(String(a.whenHandedOver || "")); });
+      var last = fills[0];
+      if (!last.whenHandedOver) return "Filled, date not recorded";
+      var days = last.daysSupply && last.daysSupply.value;
+      if (!days) return "Last filled " + niceDate(last.whenHandedOver);
+      var due = new Date(Date.parse(last.whenHandedOver) + days * 86400000);
+      return "Refill due " + niceDate(due.toISOString()) + " (" + round(days) + "-day supply)";
+    }
+
     function medicineName(m) {
       return codeText(m.medicationCodeableConcept) || (m.medicationReference && m.medicationReference.display) || "Unnamed medicine";
     }
@@ -320,17 +452,19 @@
       document.getElementById("loading").hidden = true;
       document.getElementById("signed-out").hidden = true;
       document.getElementById("record").hidden = false;
+      document.getElementById("sign-out").hidden = false;
 
       var p = data.patient;
-      document.getElementById("p-name").textContent = humanName(p.name);
-      document.getElementById("p-birth").textContent = p.birthDate || "Not recorded";
+      document.getElementById("p-name").textContent = humanName(p.name, true);
+      document.getElementById("p-birth").textContent = p.birthDate ? niceDate(p.birthDate) : "Not recorded";
       document.getElementById("p-age").textContent = p.birthDate ? formatAge(p.birthDate) : "Not recorded";
       document.getElementById("p-gender").textContent = p.gender || "Not recorded";
-      document.getElementById("source").textContent = "From " + data.server + " · retrieved " + data.retrieved.toLocaleString();
-      document.title = "MedBuddy | " + humanName(p.name);
+      document.getElementById("source").textContent = "From " + data.server + ", retrieved " + data.retrieved.toLocaleString() + ".";
+      document.title = "MedBuddy | " + humanName(p.name, true);
 
-      renderStats();
+      renderGlance();
       renderAllergies();
+      renderAppointments();
       renderMedicines();
 
       var list = document.getElementById("scopes");
@@ -340,39 +474,23 @@
       });
     }
 
-    function renderStats() {
-      var holder = document.getElementById("stats");
+    // The three numbers a caregiver checks first.
+    function renderGlance() {
+      var holder = document.getElementById("glance");
       holder.textContent = "";
-      if (data.meds.status !== "ok") return;
-      var current = medicineRows(data.meds.items, "current");
-      var noDirections = current.filter(function (g) { return howToTake(g.latest) === "Directions not recorded"; }).length;
-      var high = data.allergies.items.filter(function (a) { return a.criticality === "high"; }).length;
-      [[current.length, current.length === 1 ? "current medicine" : "current medicines"],
-       [noDirections, noDirections === 1 ? "medicine without recorded directions" : "medicines without recorded directions"],
-       [high, high === 1 ? "high-risk allergy" : "high-risk allergies"]].forEach(function (s) {
-        var div = document.createElement("div"); div.className = "stat";
-        var strong = document.createElement("strong"); strong.textContent = s[0];
-        div.appendChild(strong); div.appendChild(document.createTextNode(" " + s[1]));
+      var current = data.meds.status === "ok" ? medicineRows(data.meds.items, "current").length : "–";
+      var high = data.allergies.status === "ok" ? data.allergies.items.filter(function (a) { return a.criticality === "high"; }).length : "–";
+      var next = data.appointments.status === "ok" && upcoming().length ? niceDate(apptStart(upcoming()[0])) : "None found";
+      [
+        [current, current === 1 ? "current medicine" : "current medicines", ""],
+        [high, high === 1 ? "high-risk allergy" : "high-risk allergies", high > 0 ? "risk" : ""],
+        [next, "next appointment", ""]
+      ].forEach(function (g) {
+        var div = el("div", g[2]);
+        div.appendChild(el("b", "", String(g[0])));
+        div.appendChild(el("small", "", g[1]));
         holder.appendChild(div);
       });
-    }
-
-    function renderAllergies() {
-      var holder = document.getElementById("allergies");
-      holder.textContent = "";
-      var r = data.allergies;
-      if (r.status !== "ok" || !r.items.length) { holder.appendChild(notice(missingText(r, "allergy"))); return; }
-      var rows = r.items.slice().sort(function (a, b) { return (a.criticality === "high" ? 0 : 1) - (b.criticality === "high" ? 0 : 1); });
-      holder.appendChild(table(["Substance", "Reaction", "Severity", "Risk", "Status"], rows.map(function (a) {
-        var rx = (a.reaction || [])[0] || {};
-        return [
-          codeText(a.code) || "Unnamed substance",
-          (rx.manifestation || []).map(codeText).filter(Boolean).join(", ") || "Not recorded",
-          rx.severity || "Not recorded",
-          riskTag(a.criticality),
-          codeText(a.clinicalStatus) || "Not recorded"
-        ];
-      }), "allergies"));
     }
 
     function renderMedicines() {
@@ -385,7 +503,7 @@
       if (r.status !== "ok") { note.textContent = ""; holder.appendChild(notice(missingText(r, "medicine"))); return; }
       var rows = medicineRows(r.items, view);
       note.textContent = view === "current"
-        ? "Medicines whose most recent prescription is active or on hold. Check with the pharmacist before stopping or changing any of them."
+        ? "Medicines whose most recent prescription is active or on hold. Ask the pharmacist before stopping or changing any of them."
         : "Every medicine on record, with the status of its most recent prescription.";
       if (!rows.length) {
         holder.appendChild(notice(view === "current"
@@ -393,15 +511,94 @@
           : missingText(r, "medicine")));
         return;
       }
-      var headers = view === "current"
-        ? ["Medicine", "How to take", "Prescribed by", "Why", "Last prescribed"]
-        : ["Medicine", "Status", "Times prescribed", "First", "Most recent"];
-      holder.appendChild(table(headers, rows.map(function (g) {
-        var m = g.latest;
-        return view === "current"
-          ? [medicineName(m), howToTake(m), prescriber(m), reasonText(m), shortDate(m.authoredOn)]
-          : [medicineName(m), m.status || "Not recorded", String(g.count), shortDate(g.first), shortDate(m.authoredOn)];
-      }), "meds"));
+      var list = el("ul", "meds");
+      rows.forEach(function (g) { list.appendChild(medicineCard(g, view)); });
+      holder.appendChild(list);
+    }
+
+    // One pharmacy-label card: name and status, dose and how often,
+    // then who prescribed it, why, when, and the refill.
+    function medicineCard(g, view) {
+      var m = g.latest;
+      var status = m.status || "unknown";
+      var li = el("li", "med" + (status === "on-hold" ? " hold" : ACTIVE.indexOf(status) >= 0 ? "" : " off"));
+      var top = el("div", "med-top");
+      top.appendChild(el("h3", "", medicineName(m)));
+      top.appendChild(el("span", "status", statusWord(status)));
+      li.appendChild(top);
+
+      var dose = el("div", "dose");
+      var d = doseText(m), often = howOften(m), written = writtenDirections(m);
+      dose.appendChild(el("span", d ? "" : "missing", d || "Dose not recorded"));
+      dose.appendChild(el("span", often ? "" : "missing", often || (written ? "See directions" : "How often not recorded")));
+      li.appendChild(dose);
+      if (written) li.appendChild(el("p", "directions", "“" + written + "”"));
+
+      var meta = el("dl", "meta");
+      addMeta(meta, "Prescribed by", prescriber(m));
+      addMeta(meta, "Why", reasonText(m));
+      if (view === "current") {
+        addMeta(meta, "Last prescribed", m.authoredOn ? niceDate(m.authoredOn) : "Not recorded");
+        addMeta(meta, "Refill", refillText(g));
+      } else {
+        addMeta(meta, "Prescribed", g.count === 1 ? "once" : g.count + " times");
+        addMeta(meta, "Between", (g.first ? niceDate(g.first) : "?") + " and " + (m.authoredOn ? niceDate(m.authoredOn) : "?"));
+      }
+      li.appendChild(meta);
+      return li;
+    }
+
+    function renderAllergies() {
+      var holder = document.getElementById("allergies");
+      holder.textContent = "";
+      var r = data.allergies;
+      if (r.status !== "ok" || !r.items.length) { holder.appendChild(notice(missingText(r, "allergy"))); return; }
+      var rows = r.items.slice().sort(function (a, b) { return (a.criticality === "high" ? 0 : 1) - (b.criticality === "high" ? 0 : 1); });
+      var list = el("ul", "items");
+      rows.forEach(function (a) {
+        var rx = (a.reaction || [])[0] || {};
+        var li = el("li");
+        li.appendChild(el("b", "", codeText(a.code) || "Unnamed substance"));
+        li.appendChild(el("small", "", "Reaction: " + ((rx.manifestation || []).map(codeText).filter(Boolean).join(", ") || "not recorded") + (rx.severity ? " (" + rx.severity + ")" : "")));
+        li.appendChild(el("small", "", "Status: " + (codeText(a.clinicalStatus) || "not recorded")));
+        li.appendChild(el("span", "flag" + (a.criticality === "high" ? " high" : ""), riskWord(a.criticality)));
+        list.appendChild(li);
+      });
+      holder.appendChild(list);
+    }
+
+    // Upcoming = start is today or later, and not cancelled or no-show.
+    function upcoming() {
+      var now = Date.now() - 12 * 3600000;
+      return data.appointments.items
+        .filter(function (a) { return apptStart(a) && Date.parse(apptStart(a)) >= now && ["cancelled", "noshow", "entered-in-error"].indexOf(a.status) < 0; })
+        .sort(function (a, b) { return Date.parse(apptStart(a)) - Date.parse(apptStart(b)); });
+    }
+    function apptStart(a) { return a.start || (a.requestedPeriod && a.requestedPeriod[0] && a.requestedPeriod[0].start); }
+
+    // Reads start, description (else serviceType, reasonCode, appointmentType)
+    // and status, e.g. "Thu 18 Dec 2026, 11:00 · Pre-surgery evaluation · booked".
+    function renderAppointments() {
+      var holder = document.getElementById("appointments");
+      holder.textContent = "";
+      var r = data.appointments;
+      if (r.status !== "ok") { holder.appendChild(notice(missingText(r, "appointment"))); return; }
+      var items = upcoming();
+      if (!items.length) {
+        holder.appendChild(notice("No upcoming appointments were found in this record. Appointments booked at other clinics will not show here."));
+        return;
+      }
+      var list = el("ul", "items");
+      items.forEach(function (a) {
+        var li = el("li");
+        var start = new Date(apptStart(a));
+        li.appendChild(el("b", "when", start.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", year: "numeric" }) + ", " + start.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })));
+        var reason = a.description || (a.serviceType || []).map(codeText).filter(Boolean).join(", ") || (a.reasonCode || []).map(codeText).filter(Boolean).join(", ") || codeText(a.appointmentType);
+        li.appendChild(el("small", "", "Reason: " + (reason || "not recorded")));
+        li.appendChild(el("span", "flag", statusWord(a.status || "unknown")));
+        list.appendChild(li);
+      });
+      holder.appendChild(list);
     }
 
     // Says what is actually known. An empty answer is never shown as "none".
@@ -412,34 +609,15 @@
       return "No " + word + " records were found in this record. That does not confirm there are none.";
     }
 
-    function table(headers, rows, kind) {
-      var t = document.createElement("table");
-      t.className = kind;
-      var head = t.createTHead().insertRow();
-      headers.forEach(function (h) { var th = document.createElement("th"); th.scope = "col"; th.textContent = h; head.appendChild(th); });
-      var body = t.createTBody();
-      rows.forEach(function (cells) {
-        var tr = body.insertRow();
-        cells.forEach(function (cell, i) {
-          var el = i === 0 ? document.createElement("th") : document.createElement("td");
-          if (i === 0) el.scope = "row";
-          el.setAttribute("data-label", headers[i]);
-          if (cell && cell.nodeType) el.appendChild(cell); else el.textContent = cell;
-          tr.appendChild(el);
-        });
-      });
-      return t;
+    function statusWord(s) {
+      return ({ active: "Active", "on-hold": "On hold", stopped: "Stopped", completed: "Completed", cancelled: "Cancelled", draft: "Draft",
+        booked: "Booked", pending: "Pending", proposed: "Proposed", arrived: "Arrived", fulfilled: "Fulfilled", waitlist: "Waitlist" })[s] || capitalize(String(s).replace(/-/g, " "));
     }
+    function riskWord(c) { return c === "high" ? "High risk" : c === "low" ? "Low risk" : c === "unable-to-assess" ? "Risk unable to assess" : "Risk not recorded"; }
 
-    function notice(text) { var p = document.createElement("p"); p.className = "notice"; p.textContent = text; return p; }
-
-    // Risk shown as words, not only colour: "High risk", "Low risk".
-    function riskTag(criticality) {
-      var span = document.createElement("span");
-      span.className = "tag" + (criticality === "high" ? " high" : "");
-      span.textContent = criticality === "high" ? "High risk" : criticality === "low" ? "Low risk" : criticality === "unable-to-assess" ? "Unable to assess" : "Not recorded";
-      return span;
-    }
+    function el(tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; }
+    function notice(text) { return el("p", "notice", text); }
+    function addMeta(dl, term, value) { var div = el("div"); div.appendChild(el("dt", "", term + ":")); div.appendChild(el("dd", "", value)); dl.appendChild(div); }
 
     // ---------- Sharing: IPS + SMART Health Link ----------
 
@@ -540,8 +718,8 @@
       document.getElementById("share-open").hidden = false;
       var qr = document.getElementById("qr");
       qr.style.display = "block"; qr.textContent = "";
-      new QRCode(qr, { text: viewer, width: 240, height: 240, correctLevel: QRCode.CorrectLevel.L });
-      status.textContent = "Scan the code or open the link. The link says it expires in 7 days; the demo server may not enforce that.";
+      new QRCode(qr, { text: viewer, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.L });
+      status.textContent = "QR code created. The link says it expires in 7 days; the demo server may not enforce that.";
     }
 
     // ---------- Small helpers ----------
@@ -554,19 +732,25 @@
     }
     function codeKey(c) { var coding = (c && c.coding || [])[0]; return coding ? (coding.system || "") + "|" + coding.code : ""; }
     function round(n) { return Number.isInteger(n) ? String(n) : String(Math.round(n * 10) / 10); }
-    function shortDate(v) { return v ? String(v).slice(0, 10) : "Not recorded"; }
     function capitalize(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
 
+    // "2025-11-25" -> "25 Nov 2025" in the reader's own date style.
+    function niceDate(v) {
+      var s = String(v);
+      var d = new Date(s.length === 10 ? s + "T12:00:00" : s);
+      return isNaN(d) ? s.slice(0, 10) : d.toLocaleDateString(undefined, { day: "numeric", month: "short", year: "numeric" });
+    }
+
     // FHIR name is a list; pick the official one and never assume given[] exists.
-    function humanName(names) {
+    // Synthea, which makes the sandbox's fake people, adds numbers to names
+    // ("Mickey576"); they are removed for display.
+    function humanName(names, noPrefix) {
       names = Array.isArray(names) ? names : [];
       var n = names.filter(function (x) { return x && x.use === "official"; })[0] || names[0];
       if (!n) return "Name not recorded";
       if (n.text) return n.text;
-      var prefix = Array.isArray(n.prefix) ? n.prefix.join(" ") + " " : "";
+      var prefix = !noPrefix && Array.isArray(n.prefix) ? n.prefix.join(" ") + " " : "";
       var given = Array.isArray(n.given) ? n.given.join(" ") : "";
-      // Synthea, which makes the sandbox's fake people, adds numbers to names
-      // ("Mickey576"); they are removed for display.
       var full = (prefix + given + " " + (n.family || "")).replace(/(\D)\d+\b/g, "$1");
       return full.trim() || "Name not recorded";
     }
@@ -587,7 +771,7 @@
     }
 
     function showPageError(message) {
-      var el = document.getElementById("page-error"); el.hidden = false; el.textContent = message;
+      var n = document.getElementById("page-error"); n.hidden = false; n.textContent = message;
     }
   </script>
 </body>

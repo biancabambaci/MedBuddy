@@ -1,6 +1,6 @@
 # MedBuddy
 
-A SMART on FHIR app for caregivers. MedBuddy helps a caregiver keep track of the medicines of someone they look after. It shows each current medicine, how to take it, who prescribed it and why, alongside the person's allergies. The caregiver can print the list or share it with a clinic as a SMART Health Link QR code.
+A SMART on FHIR app for caregivers. MedBuddy helps a caregiver keep track of the medicines of someone they look after. It shows each current medicine with its dose, how often to take it, status, who prescribed it, why, and when a refill is due, next to the person's allergies and upcoming appointments. The caregiver can print the list or share it with a clinic as a SMART Health Link QR code.
 
 All data is synthetic, from the SMART Health IT sandbox. Nothing here is a real person.
 
@@ -22,15 +22,14 @@ Steps:
 
 **A successful launch shows:**
 - A yellow "Synthetic test data" banner.
-- **Caring for**, with the person's name, birth date, age and gender, and counts of current medicines, medicines without recorded directions, and high-risk allergies.
-- **Allergies to check before any new medicine**.
-- **Medicines**, with a choice between *Current medicines* and *All medicines on record*, and a **Print list for the pharmacy** button.
-- **Share with a clinic**, with a **Create health link** button.
-- **Access MedBuddy was given**, listing the granted scopes.
+- **Medicines for** the person's name, with their age, birth date and gender, and three numbers: current medicines, high-risk allergies, and the next appointment date.
+- **Medicines**, with a choice between *Current* and *All on record*, and a **Print for the pharmacy** button. Each medicine card shows its dose, how often, status, who prescribed it, why, when it was last prescribed, and its refill.
+- **Allergies**, **Upcoming appointments**, **Share with a clinic** (a **Create QR code** button) and **Access MedBuddy was given** (the granted scopes).
+- On a phone, Allergies come first, then Medicines.
 
 Some sandbox patients have no prescriptions. MedBuddy then says so instead of showing an empty list. To choose a patient with medicines, open https://biancabambaci.github.io/Smart-App/launch/launch.html, select **Browse patients**, and pick a patient with medications.
 
-To try sharing, select **Create health link**. A QR code appears. Scan it with a phone, or select **Open what the clinic will see**.
+To try sharing, select **Create QR code**. A QR code appears. Scan it with a phone, or select **Open what the clinic will see**.
 
 Health check: https://biancabambaci.github.io/Smart-App/health.html shows "OK" when GitHub Pages is serving the files.
 
@@ -48,8 +47,9 @@ Health check: https://biancabambaci.github.io/Smart-App/health.html shows "OK" w
 
 - **Intended user:** a caregiver, such as an adult child, helping a family member who takes several medicines.
 - **Problem:** medicine information is scattered across prescriptions written over many years. At every new appointment or pharmacy visit, the caregiver is asked to list the medicines and allergies from memory.
-- **What the user can do:**
-  - See current medicines in plain language: "1 dose, once a day" instead of coded timing, with who prescribed each one and why.
+- **What the user can do** (planned in Week 7: patient, current medicines with dose, how often and status, prescriber, allergies, upcoming appointments, refills):
+  - See current medicines in plain language, with dose and how often as separate items ("1 dose", "once a day") instead of coded timing, plus status, who prescribed each one and why.
+  - See upcoming appointments and when each refill is due.
   - Check allergies first, with high-risk ones labelled in words.
   - Switch to the full medicine history.
   - Print the list for the pharmacy.
@@ -76,6 +76,8 @@ Health check: https://biancabambaci.github.io/Smart-App/health.html shows "OK" w
 | Allergies | AllergyIntolerance | `GET AllergyIntolerance?patient=<id>&_count=100` |
 | Who prescribed it | Practitioner | `GET Practitioner/<id>` for each distinct `MedicationRequest.requester` |
 | Why it was prescribed | Condition | `GET Condition/<id>` for each distinct `MedicationRequest.reasonReference` |
+| Upcoming appointments | Appointment | `GET Appointment?patient=<id>&date=ge<today>&_sort=date&_count=20` |
+| Refills | MedicationDispense | `GET MedicationDispense?patient=<id>&_count=200` |
 
 **How the resources relate:**
 - `MedicationRequest.subject` and `AllergyIntolerance.patient` point to the Patient. Searching with `patient=<id>` returns only that person's records.
@@ -83,7 +85,9 @@ Health check: https://biancabambaci.github.io/Smart-App/health.html shows "OK" w
 
 **How the app uses the responses:**
 - `medicineRows()` groups MedicationRequests by `medicationCodeableConcept` code and keeps the newest by `authoredOn`. The current view keeps medicines whose newest `status` is `active` or `on-hold`, and `entered-in-error` is ignored.
-- `howToTake()` turns `dosageInstruction[0]` (`doseAndRate.doseQuantity`, `timing.repeat.frequency/period/periodUnit`, `asNeededBoolean`) into text.
+- `doseText()` reads `dosageInstruction[0].doseAndRate[0].doseQuantity`. `howOften()` reads `timing.repeat.frequency/period/periodUnit` and `asNeededBoolean`. `writtenDirections()` shows `dosageInstruction[0].text` when present.
+- `refillText()` matches MedicationDispense to the medicine by RxNorm code: refill due = newest `whenHandedOver` + `daysSupply`.
+- `renderAppointments()` keeps appointments starting today or later (not cancelled) and shows `start`, `description` (or `serviceType`/`reasonCode`) and `status`.
 - Allergies use `code`, `reaction[0].manifestation`, `reaction[0].severity`, `criticality` and `clinicalStatus`.
 
 ## Requirement 3: SMART workflow and settings
@@ -95,7 +99,7 @@ Library: [fhirclient.js 3.0.1](https://docs.smarthealthit.org/client-js/).
 | Launch type | **Standalone patient launch.** The user starts at `launch.html`, not inside an EHR. The server address is set in `launch.html` (`iss`). The launch context (which patient) is chosen at the sandbox's Patient Login because the app requests `launch/patient`. The sandbox then returns the patient id with the token. |
 | FHIR server base URL (`iss`) | `https://launch.smarthealthit.org/v/r4/sim/<options>/fhir`. The `<options>` segment tells the sandbox to run a patient standalone launch. fhirclient reads `<iss>/.well-known/smart-configuration` to discover the authorization and token endpoints. |
 | Client ID | `my_web_app`. It is a public name that identifies MedBuddy to the authorization server and is not a secret. A **client secret** is a password that only server-side (confidential) apps have; MedBuddy runs in the browser and has none. An **access token** is issued after each sign-in and is what actually unlocks data. |
-| Scopes | `launch/patient`: pick a patient at sign-in and tell the app which. `openid fhirUser`: identify who signed in. `patient/Patient.read`: the person's details. `patient/MedicationRequest.read`: prescriptions. `patient/AllergyIntolerance.read`: allergies. `patient/Condition.read`: the reasons for prescriptions. `patient/Practitioner.read`: prescriber names. The server may grant fewer. MedBuddy reads the granted list from the token response, shows it, and skips anything not granted with a message. |
+| Scopes | `launch/patient`: pick a patient at sign-in and tell the app which. `openid fhirUser`: identify who signed in. `patient/Patient.read`: the person's details. `patient/MedicationRequest.read`: prescriptions. `patient/AllergyIntolerance.read`: allergies. `patient/Condition.read`: the reasons for prescriptions. `patient/Practitioner.read`: prescriber names. `patient/Appointment.read`: upcoming appointments. `patient/MedicationDispense.read`: pharmacy fills, for refill dates. The server may grant fewer. MedBuddy reads the granted list from the token response, shows it, and skips anything not granted with a message. |
 | Redirect URI | `index.html`, which fhirclient expands to `https://biancabambaci.github.io/Smart-App/index.html` (`../index.html` from `launch/launch.html`). After sign-in, the sandbox redirects the browser there with `?code=…&state=…`. It must match the app's registered or expected URL so that an authorization code can only be delivered to this app. |
 | Starting authorization | `launch.html`: `FHIR.oauth2.authorize({ clientId, scope, redirectUri, iss })`. It discovers the endpoints, stores a random `state`, and sends the browser to the sandbox's authorize endpoint. |
 | Completing authorization | `index.html`: `FHIR.oauth2.ready()`. It reads `code` and `state` from the address bar, checks the state, and POSTs the code to the token endpoint (the **authorization-code → access-token exchange**). It receives the access token, granted `scope` and `patient`, keeps them in `sessionStorage`, and returns a `client`. Every `client.request()` then sends `Authorization: Bearer <access token>`. |
@@ -104,13 +108,15 @@ Flow: `launch.html` → `authorize()` → sandbox Patient Login and Approve → 
 
 ## Requirement 4: Accurate and understandable information
 
-- Medicines and allergies are labelled tables in plain language, with dates as recorded. Risk is written as "High risk" or "Low risk", not shown by colour alone. On a phone, each row becomes a stacked card.
+- Each medicine is a card styled like a pharmacy label, in Atkinson Hyperlegible, a typeface designed for low-vision readers. Status ("Active", "On hold") and allergy risk ("High risk") are written in words, not shown by colour alone. Dates are shown as recorded. The layout works on a phone, with allergies first.
 - Missing information is never turned into "none":
   - **No allergy records:** "No allergy records were found. That is not the same as 'no known allergies': ask the person or their doctor before any new medicine."
   - **No active prescriptions:** "…does not confirm the person takes no medicines: over-the-counter medicines and prescriptions from other clinics may be missing."
   - **Request failed:** "…could not be loaded. This section is unavailable; it does not mean there are none."
   - **Scope not granted:** "Not shown: MedBuddy was not given access to … records."
-  - **Missing fields:** "Directions not recorded", "Not recorded", "Not available" (when a prescriber or reason could not be looked up). The summary counts medicines without recorded directions.
+  - **Missing fields:** dashed chips read "Dose not recorded" or "How often not recorded". Other fields read "Not recorded", or "Not available" when a prescriber or reason could not be looked up.
+  - **No upcoming appointments:** "…were found in this record. Appointments booked at other clinics will not show here."
+  - **No refill data:** "No pharmacy fill records". No date is guessed.
 - In the shared IPS, empty sections use the `emptyReason` code `unavailable`, never `nilknown`.
 - **Shown limitations:** a synthetic-data and "not medical advice" banner, the data source and the time it was retrieved, and a reminder to check with the pharmacist before changing any medicine.
 
@@ -127,18 +133,19 @@ Flow: `launch.html` → `authorize()` → sandbox Patient Login and Approve → 
   - The IPS is assembled in the browser and has not been checked by a validator.
   - Link expiry is set in the link but may not be enforced by the demo server, and links can't be revoked.
   - No passcode.
-  - Upcoming appointments are not shown, because the sandbox has little Appointment data.
+  - **Refills:** the SMART Health IT sandbox has no MedicationDispense records, so every refill reads "No pharmacy fill records" there. MedBuddy never estimates a refill date without a fill record.
+  - **Appointments:** only a few sandbox patients have upcoming appointments. Appointments booked at other clinics are not shown.
 
 ## Requirement 6: Kill the Clipboard feature
 
 - **What it shares:** an International Patient Summary (FHIR `Bundle` of type `document`) with the Patient, current medicines (with prescriber names and reasons inlined), allergies, and the conditions that are reasons for those medicines.
-- **How it works:** when the user selects **Create health link**, MedBuddy runs five steps.
+- **How it works:** when the user selects **Create QR code**, MedBuddy runs five steps.
   1. **Retrieve:** uses the FHIR data already loaded after sign-in.
   2. **Assemble:** `ipsBundle()` builds the document. A `Composition` comes first, with Medications (`10160-0`), Allergies (`48765-2`) and Problems (`11450-4`) sections.
   3. **Encrypt:** `jose` encrypts it as a JWE (`alg: dir`, `enc: A256GCM`) with a random 32-byte key made in the browser.
   4. **Upload:** `POST https://api.vaxx.link/api/shl` returns an `id` and `managementToken`. `POST /api/shl/{id}/file` with that token uploads the encrypted file.
   5. **Share:** builds `{url, key, exp, label}`, encodes it as a `shlink:/` link, puts the viewer address in front, and draws a QR code.
 - **What the recipient sees:** scanning the QR code opens the SMART Health Links viewer. It downloads the encrypted file, decrypts it with the key from the link, and shows the medicines and allergies.
-- **How it reduces repeated entry:** the clinic gets the medicine list, allergies and reasons directly from the record, already coded, instead of the caregiver writing them on an intake form from memory. **Print list for the pharmacy** covers places that don't scan QR codes.
+- **How it reduces repeated entry:** the clinic gets the medicine list, allergies and reasons directly from the record, already coded, instead of the caregiver writing them on an intake form from memory. **Print for the pharmacy** covers places that don't scan QR codes.
 - **Works now:** link, QR code, recipient view, printed list, and 7-day expiry in the link.
 - **Planned:** choosing what to include, a passcode (`P` flag), revoking links, a medication reminder schedule, and IPS validation.
