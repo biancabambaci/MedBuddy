@@ -24,7 +24,7 @@ Steps:
 - A yellow "Synthetic test data" banner.
 - **Medicines for** the person's name, with their age, birth date and gender, and three numbers: current medicines, high-risk allergies, and the next appointment date.
 - **Medicines**, with a choice between *Current* and *All on record*, and a **Print for the pharmacy** button. Each medicine card shows its dose, how often, status, who prescribed it, why, when it was last prescribed, and its refill. When the prescription only has written directions, they appear as "How to take: …" instead of the dose and how-often chips.
-- **Allergies**, **Upcoming appointments**, **Share with a clinic** (a **Create QR code** button) and **Access MedBuddy was given** (the granted scopes).
+- **Allergies**, **Upcoming appointments**, and **Share with a clinic** (a **Create QR code** button).
 - On a phone, Allergies come first, then Medicines.
 
 Some sandbox patients have no prescriptions, and MedBuddy then says so instead of showing an empty list. For a fuller example, use these links. Each one signs in straight away with that sample patient:
@@ -65,7 +65,7 @@ Health check: https://biancabambaci.github.io/Smart-App/health.html shows "OK" w
   - Dosing directions written in plain language from `dosageInstruction` timing and dose.
   - Prescriber and reason looked up by following FHIR references to Practitioner and Condition.
   - Summary counts and a printable layout.
-  - Honest missing-data messages and a granted-scopes panel.
+  - Honest missing-data messages, and checks of the granted scopes before each read.
   - Upcoming appointments, and refill due dates from pharmacy fill records.
   - A medicine-focused IPS with patient-facing sharing.
 - **Planned in Week 7, now built:**
@@ -116,7 +116,7 @@ Library: [fhirclient.js 3.0.1](https://docs.smarthealthit.org/client-js/).
 | Launch type | **Standalone patient launch.** The user starts at `launch.html`, not inside an EHR. The server address is set in `launch.html` (`iss`). The launch context (which patient) is chosen at the sandbox's Patient Login because the app requests `launch/patient`. The sandbox then returns the patient id with the token. |
 | FHIR server base URL (`iss`) | `https://launch.smarthealthit.org/v/r4/sim/<options>/fhir`. The `<options>` segment tells the sandbox to run a patient standalone launch. fhirclient reads `<iss>/.well-known/smart-configuration` to discover the authorization and token endpoints. |
 | Client ID | `my_web_app`. It is a public name that identifies MedBuddy to the authorization server and is not a secret. A **client secret** is a password that only server-side (confidential) apps have; MedBuddy runs in the browser and has none. An **access token** is issued after each sign-in and is what actually unlocks data. |
-| Scopes | `launch/patient`: pick a patient at sign-in and tell the app which. `openid fhirUser`: identify who signed in. `patient/Patient.read`: the person's details. `patient/MedicationRequest.read`: prescriptions. `patient/AllergyIntolerance.read`: allergies. `patient/Condition.read`: the reasons for prescriptions. `patient/Practitioner.read`: prescriber names. `patient/Appointment.read`: upcoming appointments. `patient/MedicationDispense.read`: pharmacy fills, for refill dates. The server may grant fewer. MedBuddy reads the granted list from the token response, shows it, and skips anything not granted with a message. |
+| Scopes | `launch/patient`: pick a patient at sign-in and tell the app which. `openid fhirUser`: identify who signed in. `patient/Patient.read`: the person's details. `patient/MedicationRequest.read`: prescriptions. `patient/AllergyIntolerance.read`: allergies. `patient/Condition.read`: the reasons for prescriptions. `patient/Practitioner.read`: prescriber names. `patient/Appointment.read`: upcoming appointments. `patient/MedicationDispense.read`: pharmacy fills, for refill dates. The server may grant fewer. MedBuddy reads the granted list from the token response (`grantedScopes()` in `index.html`) and skips anything not granted, showing a "Not shown: MedBuddy was not given access…" message instead. |
 | Redirect URI | `index.html`, which fhirclient expands to `https://biancabambaci.github.io/Smart-App/index.html` (`../index.html` from `launch/launch.html`). After sign-in, the sandbox redirects the browser there with `?code=…&state=…`. It must match the app's registered or expected URL so that an authorization code can only be delivered to this app. |
 | Starting authorization | `launch.html`: `FHIR.oauth2.authorize({ clientId, scope, redirectUri, iss })`. It discovers the endpoints, stores a random `state`, and sends the browser to the sandbox's authorize endpoint. |
 | Completing authorization | `index.html`: `FHIR.oauth2.ready()`. It reads `code` and `state` from the address bar, checks the state, and POSTs the code to the token endpoint (the **authorization-code → access-token exchange**). It receives the access token, granted `scope` and `patient`, keeps them in `sessionStorage`, and returns a `client`. Every `client.request()` then sends `Authorization: Bearer <access token>`. |
@@ -138,7 +138,7 @@ Flow: `launch.html` → `authorize()` → sandbox Patient Login and Approve → 
   - **No upcoming appointments:** "…were found in this record. Appointments booked at other clinics will not show here."
   - **No refill data:** "No pharmacy fill records". No date is guessed.
 - In the shared IPS, empty sections use the `emptyReason` code `unavailable`, never `nilknown`.
-- **Shown limitations:** a synthetic-data and "not medical advice" banner, the data source and the time it was retrieved, and a reminder to check with the pharmacist before changing any medicine.
+- **Shown limitations:** a synthetic-data and "not medical advice" banner, and a reminder to check with the pharmacist before changing any medicine.
 
 ## Requirement 5: Responsible development
 

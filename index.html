@@ -106,10 +106,6 @@
     /* Share */
     textarea { width: 100%; min-height: 4.5rem; font: 0.85rem/1.4 "Atkinson Hyperlegible", system-ui, sans-serif; border: 1px solid var(--rule); border-radius: 8px; padding: 0.5rem; margin-top: 0.5rem; }
     #qr { display: none; margin-top: 0.75rem; background: #fff; padding: 0.5rem; width: max-content; }
-    details { margin-top: 0.25rem; }
-    summary { cursor: pointer; color: var(--ink-soft); }
-    details ul { padding-left: 1.1rem; margin: 0.5rem 0 0; font-size: 0.9rem; overflow-wrap: anywhere; }
-    .source { color: var(--ink-soft); font-size: 0.85rem; overflow-wrap: anywhere; margin-top: 2.5rem; }
 
     /* Signed-out */
     .welcome { padding: 3rem 0 2rem; max-width: 40rem; }
@@ -126,7 +122,6 @@
       .meds-section { order: 2; }
       .appts-panel { order: 3; }
       .share-panel { order: 4; }
-      .access { order: 5; }
     }
     @media (max-width: 34rem) {
       .glance { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
@@ -136,7 +131,7 @@
     }
     @media print {
       body { background: #fff; }
-      .bar, .controls button, .toggle, .share-panel, .access, .banner, .source, #signed-out { display: none !important; }
+      .bar, .controls button, .toggle, .share-panel, .banner, #signed-out { display: none !important; }
       .layout { grid-template-columns: 1fr; }
       .med, .panel { border: 1px solid #999; break-inside: avoid; }
     }
@@ -210,17 +205,9 @@
             <textarea id="share-link" hidden readonly aria-label="SMART Health Link"></textarea>
           </section>
 
-          <section class="panel access" aria-labelledby="h-access">
-            <h2 id="h-access">Access MedBuddy was given</h2>
-            <details>
-              <summary>Show the scopes the sandbox granted</summary>
-              <ul id="scopes"></ul>
-            </details>
-          </section>
         </aside>
       </div>
 
-      <p class="source" id="source"></p>
     </div>
   </div>
 
@@ -466,19 +453,12 @@
       document.getElementById("p-birth").textContent = p.birthDate ? niceDate(p.birthDate) : "Not recorded";
       document.getElementById("p-age").textContent = p.birthDate ? formatAge(p.birthDate) : "Not recorded";
       document.getElementById("p-gender").textContent = p.gender || "Not recorded";
-      document.getElementById("source").textContent = "From " + data.server + ", retrieved " + data.retrieved.toLocaleString() + ".";
       document.title = "MedBuddy | " + humanName(p.name, true);
 
       renderGlance();
       renderAllergies();
       renderAppointments();
       renderMedicines();
-
-      var list = document.getElementById("scopes");
-      list.textContent = "";
-      (data.scopes.length ? data.scopes : ["The token response did not list scopes."]).forEach(function (s) {
-        var li = document.createElement("li"); li.textContent = s; list.appendChild(li);
-      });
     }
 
     // The three numbers a caregiver checks first.
