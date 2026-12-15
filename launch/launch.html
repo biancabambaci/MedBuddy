@@ -14,7 +14,7 @@
     h1 { font-size: clamp(1.8rem, 5vw, 2.6rem); line-height: 1.1; margin: 0 0 0.75rem; letter-spacing: -0.02em; }
     p { color: #4b6560; }
     a { color: #0e6b62; }
-    button { font: inherit; font-weight: 700; border-radius: 999px; padding: 0.7rem 1.4rem; cursor: pointer; border: 2px solid #0e6b62; background: #0e6b62; color: #fff; }
+    button { font: inherit; font-weight: 700; margin-right: 0.5rem; border-radius: 999px; padding: 0.7rem 1.4rem; cursor: pointer; border: 2px solid #0e6b62; background: #0e6b62; color: #fff; }
     button:disabled { opacity: 0.6; cursor: default; }
     :focus-visible { outline: 3px solid #0e6b62; outline-offset: 2px; }
     .error { color: #a8261b; }
@@ -23,7 +23,13 @@
 <body>
   <main>
     <h1>Choose a sample patient</h1>
-    <p>The sandbox's sign-in page lists only 10 people. Browse opens the full list of sample patients in a new window: pick one, select the submit button there, and MedBuddy signs in with that person's record.</p>
+    <p>The sandbox's own sign-in page lists only 10 people, and some have no medicines. Start with one of these examples, or browse every sample patient.</p>
+    <h2 style="font-size:1.2rem;margin:1.75rem 0 0.5rem;">Good examples</h2>
+    <ul style="list-style:none;padding:0;margin:0;display:grid;gap:0.6rem;">
+      <li><button type="button" class="quick" data-patient="5118361">Robert James Miller</button> <span style="color:#4b6560;">5 current medicines and a high-risk allergy</span></li>
+      <li><button type="button" class="quick" data-patient="brownbag-bret">Bret Abdul Hayes</button> <span style="color:#4b6560;">16 current medicines</span></li>
+    </ul>
+    <h2 style="font-size:1.2rem;margin:1.75rem 0 0.5rem;">Any other patient</h2>
     <p><button id="browse" type="button">Browse patients</button></p>
     <p id="status"></p>
     <p id="error" class="error"></p>
@@ -33,6 +39,14 @@
     var pickerOrigin = "https://patient-browser.smarthealthit.org";
 
     document.getElementById("browse").addEventListener("click", choosePatient);
+
+    // One-click examples, and a direct link: launch/launch.html?patient=<id>
+    // signs in straight away with that sample patient (no pop-up needed).
+    document.querySelectorAll("button.quick").forEach(function (button) {
+      button.addEventListener("click", function () { signInAs(button.getAttribute("data-patient")); });
+    });
+    var directPatient = new URLSearchParams(location.search).get("patient");
+    if (directPatient) signInAs(directPatient);
 
     // The sandbox login dropdown only lists 10 patients. This opens the full
     // patient browser instead, and sign-in starts only after a person is chosen.

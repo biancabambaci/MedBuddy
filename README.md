@@ -16,7 +16,7 @@ All data is synthetic, from the SMART Health IT sandbox. Nothing here is a real 
 Steps:
 
 1. Open https://biancabambaci.github.io/Smart-App/launch.html.
-2. The browser goes to the sandbox's **Patient Login** page. Choose a patient from the list and select **Login**. The sandbox says any password is accepted.
+2. The browser goes to the sandbox's **Patient Login** page. Choose **Bret Abdul Hayes** from the list (he has 16 current medicines) and select **Login**. The sandbox says any password is accepted.
 3. On **Authorize App Launch**, select **Approve**.
 4. The browser returns to https://biancabambaci.github.io/Smart-App/index.html.
 
@@ -27,11 +27,12 @@ Steps:
 - **Allergies**, **Upcoming appointments**, **Share with a clinic** (a **Create QR code** button) and **Access MedBuddy was given** (the granted scopes).
 - On a phone, Allergies come first, then Medicines.
 
-Some sandbox patients have no prescriptions. MedBuddy then says so instead of showing an empty list. To choose a different patient, use **Choose any sample patient** on the MedBuddy home page (https://biancabambaci.github.io/Smart-App/launch/launch.html):
+Some sandbox patients have no prescriptions, and MedBuddy then says so instead of showing an empty list. For a fuller example, use these links. Each one signs in straight away with that sample patient:
 
-1. Select **Browse patients**. The full list of sample patients opens in a new window. Allow pop-ups if the browser asks.
-2. Pick one patient and select the submit button in that window.
-3. MedBuddy signs in with that person's record. Approve access if the sandbox asks.
+- **Robert James Miller** (5 current medicines and a high-risk allergy): https://biancabambaci.github.io/Smart-App/launch/launch.html?patient=5118361
+- **Bret Abdul Hayes** (16 current medicines): https://biancabambaci.github.io/Smart-App/launch/launch.html?patient=brownbag-bret
+
+Approve access if the sandbox asks. **Choose any sample patient** on the MedBuddy home page offers the same examples, plus **Browse patients**. That opens every sample patient in a new window: allow pop-ups, pick one, and select the submit button there.
 
 To try sharing, select **Create QR code**. A QR code appears. Scan it with a phone, or select **Open what the clinic will see**.
 
