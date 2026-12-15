@@ -4,6 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>MedBuddy</title>
+  <meta name="description" content="MedBuddy is a SMART on FHIR app that helps caregivers keep track of a family member's medicines, allergies, appointments and refills.">
+  <meta name="theme-color" content="#0e6b62">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 32 32%27%3E%3Crect x=%273%27 y=%2711%27 width=%2726%27 height=%2710%27 rx=%275%27 fill=%27%230e6b62%27/%3E%3Crect x=%2716%27 y=%2711%27 width=%2713%27 height=%2710%27 rx=%275%27 fill=%27%23fff%27 stroke=%27%230e6b62%27 stroke-width=%272%27/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
@@ -23,12 +26,18 @@
       --radius-card: 14px; --radius-chip: 999px;
     }
     * { box-sizing: border-box; }
+    [hidden] { display: none !important; }
     html { -webkit-text-size-adjust: 100%; }
     body { margin: 0; background: var(--paper); color: var(--ink);
       font: 400 1.0625rem/1.55 "Atkinson Hyperlegible", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
     a { color: var(--rx); }
     :focus-visible { outline: 3px solid var(--rx); outline-offset: 2px; border-radius: 4px; }
-    .wrap { max-width: 68rem; margin: 0 auto; padding: 0 1.25rem 4rem; }
+    .wrap { max-width: 68rem; margin: 0 auto; padding: 0 1.25rem 2rem; }
+    .skip { position: absolute; left: 1rem; top: -4rem; background: var(--ink); color: #fff; padding: 0.6rem 1rem; border-radius: 8px; z-index: 10; }
+    .skip:focus { top: 1rem; }
+    main:focus, h1:focus { outline: none; }
+    footer.site { margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); color: var(--ink-soft); font-size: 0.92rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1.5rem; }
+    footer.site p { margin: 0; }
 
     /* Top bar */
     .bar { display: flex; justify-content: space-between; align-items: center; padding: 1rem 0; }
@@ -108,7 +117,14 @@
     #qr { display: none; margin-top: 0.75rem; background: #fff; padding: 0.5rem; width: max-content; }
 
     /* Signed-out */
-    .welcome { padding: 3rem 0 2rem; max-width: 40rem; }
+    .welcome { padding: 3rem 0 2rem; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 3rem; align-items: start; }
+    .features { background: var(--label); border-radius: var(--radius-card); padding: 1.4rem 1.5rem; margin-top: 0.75rem; }
+    .features h2 { font-size: 1.15rem; }
+    .features ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.75rem; }
+    .features li { padding-left: 1.6rem; position: relative; color: var(--ink-soft); }
+    .features li::before { content: ""; position: absolute; left: 0; top: 0.45em; width: 0.9rem; height: 0.45rem; border-radius: 999px; background: var(--rx); }
+    .features b { color: var(--ink); }
+    @media (max-width: 56rem) { .welcome { grid-template-columns: 1fr; gap: 1.5rem; padding-top: 2rem; } }
     .welcome h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); line-height: 1.05; margin: 0 0 1rem; letter-spacing: -0.02em; }
     .welcome p { font-size: 1.15rem; color: var(--ink-soft); }
     .welcome .go { display: inline-block; margin-top: 0.75rem; background: var(--rx); color: #fff; font-weight: 700; padding: 0.75rem 1.5rem; border-radius: var(--radius-chip); text-decoration: none; }
@@ -138,6 +154,7 @@
   </style>
 </head>
 <body>
+  <a class="skip" href="#main">Skip to main content</a>
   <div class="wrap">
     <header class="bar">
       <a class="brand" href="./" aria-label="MedBuddy home">
@@ -147,11 +164,24 @@
       <a href="./" id="sign-out" hidden>Sign out</a>
     </header>
 
-    <section id="signed-out" class="welcome">
-      <h1>Every medicine, in one place.</h1>
-      <p>For caregivers. Sign in with the record of the person you look after to see their current medicines, how to take each one, who prescribed it and why, their allergies and upcoming appointments.</p>
-      <a class="go" href="./launch.html">Sign in to the record</a>
-      <p class="small"><a href="./launch/launch.html">Choose any sample patient</a> &nbsp;|&nbsp; <a href="./health.html">Health check</a></p>
+    <main id="main" tabindex="-1">
+    <section id="signed-out" class="welcome" aria-labelledby="welcome-title">
+      <div>
+        <h1 id="welcome-title">Every medicine, in one place.</h1>
+        <p>For caregivers. Sign in with the record of the person you look after to see their medicines and everything you need to keep them on track.</p>
+        <a class="go" href="./launch.html">Sign in to the record</a>
+        <p class="small">Or <a href="./launch/launch.html">choose a sample patient</a>.</p>
+      </div>
+      <div class="features">
+        <h2>What you'll see</h2>
+        <ul>
+          <li><b>Current medicines</b> with the dose and how often to take each one</li>
+          <li><b>Who prescribed it and why</b>, from the prescription record</li>
+          <li><b>Allergies</b>, with high-risk ones marked</li>
+          <li><b>Upcoming appointments</b> and <b>refill dates</b></li>
+          <li><b>A QR code</b> to share the list with a clinic, and a printable copy</li>
+        </ul>
+      </div>
     </section>
 
     <p id="loading" role="status" aria-live="polite" hidden>Loading the medicine list…</p>
@@ -159,7 +189,7 @@
 
     <div id="record" hidden>
       <section class="hero" aria-labelledby="who">
-        <h1 id="who"><span>Medicines for</span><b id="p-name"></b></h1>
+        <h1 id="who" tabindex="-1"><span>Medicines for</span><b id="p-name"></b></h1>
         <ul class="facts">
           <li>Age <strong id="p-age"></strong></li>
           <li>Born <strong id="p-birth"></strong></li>
@@ -209,6 +239,12 @@
       </div>
 
     </div>
+    </main>
+
+    <footer class="site">
+      <p>MedBuddy is a portfolio project by Bianca Bambaci, built with SMART on FHIR. It uses synthetic test data only.</p>
+      <p><a href="https://github.com/biancabambaci/Smart-App">Source code on GitHub</a></p>
+    </footer>
   </div>
 
   <script>
@@ -456,6 +492,8 @@
       document.title = "MedBuddy | " + humanName(p.name, true);
 
       renderGlance();
+      // Move focus to the person's name so screen readers announce the page.
+      document.getElementById("who").focus();
       renderAllergies();
       renderAppointments();
       renderMedicines();
