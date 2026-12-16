@@ -76,11 +76,11 @@ To run it locally, clone the repository, run `python3 -m http.server 8000` in it
 
 ---
 
-## HL7 Break the Code credential (Fall 2026)
+## Technical details
 
-MedBuddy was built for the HL7 FHIR course credential. The sections below are the reviewer documentation.
+I used HL7's Break the Code FHIR course to support this learning. The sections below explain how MedBuddy works in more depth.
 
-### Launch instructions
+### How to launch it
 
 | | |
 | --- | --- |
@@ -96,12 +96,12 @@ MedBuddy was built for the HL7 FHIR course credential. The sections below are th
 
 Some sandbox patients have no prescriptions, and MedBuddy then says so. For a full example, use the [Reyna Ziemann link](https://biancabambaci.github.io/MedBuddy/launch/launch.html?patient=76d2fa2d-66a6-4823-8dab-52cd70822844) (5 medicines, 10 allergies), which skips the login list and goes straight to **Approve**.
 
-### Requirement 1: Working app and clear purpose
+### 1. Purpose
 
 - **User:** a caregiver helping a family member who takes several medicines.
 - **Problem:** medicine information is scattered across years of prescriptions, and caregivers are asked to repeat it from memory at every visit.
 - **What they can do:** review current medicines in plain language, check allergies, see appointments, refills and the care team, print the list, and share it as a QR code.
-- **Beyond the starter app:** the starter showed a general patient summary. MedBuddy adds:
+- **Beyond the course starter app:** the starter showed a general patient summary. MedBuddy adds:
   - prescriptions grouped by medicine
   - a current or full-history view
   - dose and how often in plain words
@@ -110,7 +110,7 @@ Some sandbox patients have no prescriptions, and MedBuddy then says so. For a fu
   - appointments, refills from pharmacy fills, and the care team
   - honest missing-data messages, a print layout and an accessible design
 
-### Requirement 2: FHIR data retrieval and use
+### 2. FHIR data retrieval and use
 
 **Sandbox:** SMART Health IT, FHIR R4. All searches use `client.patient.id`, the patient chosen at sign-in (`loadEverything()` in `index.html`):
 
@@ -125,7 +125,7 @@ Some sandbox patients have no prescriptions, and MedBuddy then says so. For a fu
 
 The clinical resources point to the patient (`subject`, `patient` or `participant`). Each prescription points to a Practitioner and often a Condition, which MedBuddy reads once each. `medicineRows()` groups prescriptions by RxNorm code and keeps the newest. `doseText()` and `howOften()` turn dosage data into words, and `refillText()` matches pharmacy fills to medicines by code.
 
-### Requirement 3: SMART workflow and settings
+### 3. SMART on FHIR sign-in and settings
 
 Library: [fhirclient.js 3.0.1](https://docs.smarthealthit.org/client-js/). Each item is labelled in the code comments.
 
@@ -139,7 +139,7 @@ Library: [fhirclient.js 3.0.1](https://docs.smarthealthit.org/client-js/). Each 
 | `FHIR.oauth2.authorize()` | In `launch.html`: discovers the endpoints, saves a random `state` and redirects to the sandbox's authorize endpoint. |
 | `FHIR.oauth2.ready()` | In `index.html`: reads `code` and `state`, checks the state, and exchanges the code for an access token, granted scopes and patient id at the token endpoint. Then every `client.request()` sends `Authorization: Bearer <token>`. |
 
-### Requirement 4: Accurate and understandable information
+### 4. Accurate and understandable information
 
 - Each medicine is a labelled card. Status and allergy risk are written in words. Dates are written out, and technical SNOMED tags such as "(disorder)" are removed.
 - Missing data says what is actually known:
@@ -150,7 +150,7 @@ Library: [fhirclient.js 3.0.1](https://docs.smarthealthit.org/client-js/). Each 
 - In the shared summary, empty sections use `emptyReason` "unavailable", never "nilknown".
 - A banner states that the data is synthetic and not medical advice.
 
-### Requirement 5: Responsible development
+### 5. Responsible development
 
 - **Synthetic data:** MedBuddy connects only to the SMART Health IT sandbox of generated patients. Only synthetic data is shared to the public demo server.
 - **Secrets:** the repository has no secrets and no client secret. The access token stays in the browser tab's session storage and is cleared on sign-out. It is never logged, committed or shown. The QR sharing key is created in the browser and travels only inside the link.
@@ -161,7 +161,7 @@ Library: [fhirclient.js 3.0.1](https://docs.smarthealthit.org/client-js/). Each 
   - The sandbox has no pharmacy fill records, so refills always read "No pharmacy fill records" there. Few sandbox patients have upcoming appointments.
   - The shared summary has not been checked by a validator, and the demo server may not enforce the link's expiry.
 
-### Requirement 6: Kill the Clipboard
+### 6. Sharing with a clinic (Kill the Clipboard)
 
 - **What it shares:** an International Patient Summary with the patient, current medicines (prescriber and reason included), allergies, and the conditions those medicines treat.
 - **How it works:** **Create QR code**

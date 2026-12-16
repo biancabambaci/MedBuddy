@@ -263,7 +263,7 @@
     var cameBackFromAuth = params.has("code") || params.has("error") || params.has("state");
     var data = null;
 
-    // ===== COMPLETING AUTHORIZATION (Requirement 3) =====
+    // ===== COMPLETING AUTHORIZATION =====
     // Step 1 was FHIR.oauth2.authorize() in launch.html. The sandbox sent the
     // browser back here as index.html?code=...&state=...
     // FHIR.oauth2.ready():
@@ -779,7 +779,7 @@
 
     function loinc(code, display) { return { coding: [{ system: "http://loinc.org", code: code, display: display }] }; }
 
-    // Encrypt -> upload -> link -> QR. See the README's Requirement 6.
+    // Encrypt -> upload -> link -> QR. See "Sharing with a clinic" in the README.
     async function createHealthLink() {
       var status = document.getElementById("share-status");
       status.textContent = "Building the summary and encrypting it…";
