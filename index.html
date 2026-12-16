@@ -284,7 +284,12 @@
       .catch(function (error) {
         document.getElementById("loading").hidden = true;
         document.getElementById("signed-out").hidden = false;
-        if (cameBackFromAuth) showPageError("Sign-in did not finish (" + ((error && error.message) || error) + "). Start again with Sign in to the record.");
+        if (!cameBackFromAuth) return;
+        console.error(error);
+        var msg = String((error && error.message) || error);
+        showPageError(/\b(404|410)\b/.test(msg)
+          ? "This sample patient is no longer in the sandbox. Sign in again and choose another patient."
+          : "Sign-in did not finish. Select Sign in to the record to try again.");
       });
 
     document.getElementById("sign-out").addEventListener("click", function (event) {
@@ -643,9 +648,14 @@
         var rx = (a.reaction || [])[0] || {};
         var li = el("li");
         li.appendChild(el("b", "", codeText(a.code) || "Unnamed substance"));
-        li.appendChild(el("small", "", "Reaction: " + ((rx.manifestation || []).map(codeText).filter(Boolean).join(", ") || "not recorded")));
-        li.appendChild(el("small", "", "Severity: " + (rx.severity ? capitalize(rx.severity) : "not recorded")));
-        li.appendChild(el("small", "", "Status: " + (codeText(a.clinicalStatus) || "not recorded")));
+        var reaction = (rx.manifestation || []).map(codeText).filter(Boolean).join(", ");
+        if (reaction || rx.severity) {
+          li.appendChild(el("small", "", "Reaction: " + (reaction || "not recorded")));
+          li.appendChild(el("small", "", "Severity: " + (rx.severity ? capitalize(rx.severity) : "not recorded")));
+        } else {
+          li.appendChild(el("small", "", "Reaction and severity not recorded"));
+        }
+        li.appendChild(el("small", "", "Status: " + (capitalize(codeText(a.clinicalStatus)) || "Not recorded")));
         li.appendChild(el("span", "flag" + (a.criticality === "high" ? " high" : ""), riskWord(a.criticality)));
         list.appendChild(li);
       });

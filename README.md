@@ -22,10 +22,7 @@ At every appointment and pharmacy visit, caregivers are asked the same questions
 
 ## Try it
 
-Sign in as a sample patient. Each link opens the sandbox's approval page; select **Approve**.
-
-- [Robert James Miller](https://biancabambaci.github.io/MedBuddy/launch/launch.html?patient=5118361): 5 medicines and a high-risk allergy
-- [Bret Abdul Hayes](https://biancabambaci.github.io/MedBuddy/launch/launch.html?patient=brownbag-bret): 16 medicines
+[Sign in as Reyna Ziemann](https://biancabambaci.github.io/MedBuddy/launch/launch.html?patient=76d2fa2d-66a6-4823-8dab-52cd70822844), a sample patient with 5 medicines and 10 allergies, then select **Approve**.
 
 ## How it works
 
@@ -93,11 +90,11 @@ MedBuddy was built for the HL7 FHIR course credential. The sections below are th
 | Settings to enter | None. The public client ID (`my_web_app`), scopes and sandbox address are in `launch.html`. There is no client secret. |
 
 1. Open https://biancabambaci.github.io/MedBuddy/launch.html.
-2. On the sandbox's **Patient Login**, choose **Bret Abdul Hayes** and select **Login**. Any password is accepted.
+2. On the sandbox's **Patient Login**, choose a patient and select **Login**. Any password is accepted.
 3. On **Authorize App Launch**, select **Approve**.
 4. MedBuddy opens at `index.html` and shows the patient's name, age and birth date, the number of current medicines, the medicine cards, allergies, appointments, the care team and a **Create QR code** button.
 
-To use a patient with a high-risk allergy, use the [Robert James Miller link](https://biancabambaci.github.io/MedBuddy/launch/launch.html?patient=5118361). Some sandbox patients have no prescriptions; MedBuddy then says so.
+Some sandbox patients have no prescriptions, and MedBuddy then says so. For a full example, use the [Reyna Ziemann link](https://biancabambaci.github.io/MedBuddy/launch/launch.html?patient=76d2fa2d-66a6-4823-8dab-52cd70822844) (5 medicines, 10 allergies), which skips the login list and goes straight to **Approve**.
 
 ### Requirement 1: Working app and clear purpose
 
