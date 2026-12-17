@@ -92,7 +92,7 @@ I used HL7's Break the Code FHIR course to support this learning. The sections b
 1. Open https://biancabambaci.github.io/MedBuddy/launch.html.
 2. On the sandbox's **Patient Login**, choose a patient and select **Login**. Any password is accepted.
 3. On **Authorize App Launch**, select **Approve**.
-4. MedBuddy opens at `index.html` and shows the patient's name, age and birth date, the number of current medicines, the medicine cards, allergies, appointments, the care team and a **Create QR code** button.
+4. MedBuddy opens at `index.html` and shows the patient's name, age and birth date, shortcut tiles, then the allergies, medicines, appointments and care team, and a **Create QR code** button.
 
 Some sandbox patients have no prescriptions, and MedBuddy then says so. For a full example, use the [Reyna Ziemann link](https://biancabambaci.github.io/MedBuddy/launch/launch.html?patient=76d2fa2d-66a6-4823-8dab-52cd70822844) (5 medicines, 10 allergies), which skips the login list and goes straight to **Approve**.
 
