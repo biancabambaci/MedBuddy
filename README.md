@@ -12,7 +12,7 @@ At every appointment and pharmacy visit, caregivers are asked the same questions
 
 ## Features
 
-- **Medicine cards:** dose, how often, status, prescriber, reason, last prescribed date and refill due date. Repeat prescriptions are grouped, so each medicine appears once.
+- **A portal-style medicine list:** each medicine shows its dose, how often and status, and opens to show the prescriber, reason, last prescribed date and refill due date. Repeat prescriptions are grouped, so each medicine appears once.
 - **New medicines flagged:** anything first prescribed in the last 90 days is tagged "New".
 - **Allergies first:** substance, reaction, severity and risk.
 - **Upcoming appointments** and **care team**: who prescribes what.
@@ -141,7 +141,7 @@ Library: [fhirclient.js 3.0.1](https://docs.smarthealthit.org/client-js/). Each 
 
 ### 4. Accurate and understandable information
 
-- Each medicine is a labelled card. Status and allergy risk are written in words. Dates are written out, and technical SNOMED tags such as "(disorder)" are removed.
+- Each medicine is a labelled row that opens for details. Status and allergy risk are written in words. Dates are written out, and technical SNOMED tags such as "(disorder)" are removed.
 - Missing data says what is actually known:
   - "No allergy records were found. That is not the same as 'no known allergies'."
   - "No active prescriptions were found… over-the-counter medicines and prescriptions from other clinics may be missing."

@@ -17,238 +17,290 @@
       --ink: #17322e;        /* deep pharmacy green, all text */
       --ink-soft: #4b6560;   /* supporting text */
       --paper: #eef4f1;      /* page */
-      --label: #ffffff;      /* cards, like a pharmacy label */
-      --rx: #0e6b62;         /* active medicines, buttons */
+      --card: #ffffff;
+      --rx: #0e6b62;         /* brand, buttons, active */
+      --rx-dark: #0a524b;
       --rx-wash: #d9ede8;
       --hold: #a2580a; --hold-wash: #fdf0d8;
       --risk: #a8261b; --risk-wash: #fbe7e4;
-      --rule: #cfdcd7;
-      --radius-card: 14px; --radius-chip: 999px;
+      --rule: #dbe5e1;
+      --radius: 12px;
     }
     * { box-sizing: border-box; }
     [hidden] { display: none !important; }
-    html { -webkit-text-size-adjust: 100%; }
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
     body { margin: 0; background: var(--paper); color: var(--ink);
-      font: 400 1.0625rem/1.55 "Atkinson Hyperlegible", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+      font: 400 1.0625rem/1.5 "Atkinson Hyperlegible", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
     a { color: var(--rx); }
     :focus-visible { outline: 3px solid var(--rx); outline-offset: 2px; border-radius: 4px; }
-    .wrap { max-width: 68rem; margin: 0 auto; padding: 0 1.25rem 2rem; }
+    .appbar :focus-visible { outline-color: #fff; }
+    h1, h2, h3 { margin: 0; line-height: 1.25; }
     .skip { position: absolute; left: 1rem; top: -4rem; background: var(--ink); color: #fff; padding: 0.6rem 1rem; border-radius: 8px; z-index: 10; }
     .skip:focus { top: 1rem; }
     main:focus, h1:focus { outline: none; }
-    footer.site { margin-top: 3rem; padding-top: 1.25rem; border-top: 1px solid var(--rule); color: var(--ink-soft); font-size: 0.92rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem 1.5rem; }
-    footer.site p { margin: 0; }
+    .wrap { max-width: 52rem; margin: 0 auto; padding: 0 1rem; }
+    svg.i { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 
-    /* Top bar */
-    .bar { display: flex; justify-content: space-between; align-items: center; padding: 1rem 0; }
-    .brand { display: flex; align-items: center; gap: 0.55rem; font-weight: 700; font-size: 1.15rem; text-decoration: none; color: var(--ink); }
+    /* App bar and "viewing" strip, as in a patient portal */
+    .appbar { background: var(--rx); color: #fff; }
+    .appbar .wrap { display: flex; justify-content: space-between; align-items: center; min-height: 3.5rem; }
+    .brand { display: flex; align-items: center; gap: 0.5rem; font-weight: 700; font-size: 1.15rem; color: #fff; text-decoration: none; }
     .brand svg { width: 1.6rem; height: 1.6rem; }
+    .appbar a.out { color: #fff; font-weight: 700; text-decoration: none; padding: 0.35rem 0.9rem; border: 1.5px solid rgba(255,255,255,0.7); border-radius: 999px; font-size: 0.95rem; }
+    .viewing { background: var(--rx-wash); color: var(--rx-dark); font-size: 0.95rem; }
+    .viewing .wrap { padding-top: 0.5rem; padding-bottom: 0.5rem; }
 
-    /* Hero: the person comes first */
-    .hero { padding: 1.5rem 0 1.25rem; border-bottom: 2px solid var(--ink); }
-    .hero h1 { font-size: clamp(2rem, 5vw, 3.25rem); line-height: 1.05; margin: 0; letter-spacing: -0.02em; }
-    .hero h1 span { display: block; font-size: 0.42em; font-weight: 400; color: var(--ink-soft); letter-spacing: 0; margin-bottom: 0.35rem; }
-    .facts { display: flex; flex-wrap: wrap; gap: 0.4rem 1.5rem; margin: 0.75rem 0 0; padding: 0; list-style: none; color: var(--ink-soft); }
-    .facts strong { color: var(--ink); }
-    .glance { display: grid; grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr)); gap: 0.75rem; margin-top: 1.25rem; }
-    .glance div { background: var(--label); border-radius: var(--radius-card); padding: 0.8rem 1rem; }
-    .glance b { display: block; font-size: 1.9rem; line-height: 1.1; }
-    .glance small { color: var(--ink-soft); font-size: 0.95rem; }
-    .glance .risk b { color: var(--risk); }
+    /* Profile */
+    .profile { display: flex; align-items: center; gap: 1rem; padding: 1.5rem 0 1rem; }
+    .avatar { width: 3.5rem; height: 3.5rem; border-radius: 50%; background: var(--rx); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 1.25rem; flex: none; }
+    .avatar.small { width: 2.5rem; height: 2.5rem; font-size: 0.95rem; background: var(--rx-wash); color: var(--rx-dark); }
+    .profile h1 { font-size: clamp(1.6rem, 4vw, 2.1rem); }
+    .facts { display: flex; flex-wrap: wrap; gap: 0.15rem 1.25rem; margin: 0.25rem 0 0; padding: 0; list-style: none; color: var(--ink-soft); font-size: 0.97rem; }
+    .facts strong { color: var(--ink); font-weight: 700; }
 
-    .banner { margin: 1rem 0 0; font-size: 0.95rem; color: var(--hold); }
+    /* Shortcut tiles */
+    .tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
+    .tiles a { display: flex; flex-direction: column; gap: 0.35rem; height: 100%; background: var(--card); border: 1px solid var(--rule); border-radius: var(--radius); padding: 0.85rem 0.9rem; color: var(--ink); text-decoration: none; }
+    .tiles a:hover { border-color: var(--rx); }
+    .tiles .ic { width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--rx-wash); color: var(--rx); display: grid; place-items: center; }
+    .tiles .ic.risk { background: var(--risk-wash); color: var(--risk); }
+    .tiles b { font-size: 1rem; display: block; }
+    .tiles .txt { display: flex; flex-direction: column; gap: 0.15rem; }
+    .tiles small { color: var(--ink-soft); font-size: 0.9rem; }
 
-    /* Two columns: medicines, then a side column */
-    .layout { display: grid; grid-template-columns: minmax(0, 1fr) 21rem; gap: 2rem; margin-top: 1.75rem; align-items: start; }
-    .side { display: grid; gap: 1.5rem; }
-    .meds-section { padding-top: calc(1.1rem + 2px); }
-    h2 { font-size: 1.35rem; margin: 0 0 0.6rem; }
-    .lead { color: var(--ink-soft); margin: 0 0 0.9rem; font-size: 0.97rem; }
+    .info { display: flex; gap: 0.5rem; align-items: flex-start; margin: 1rem 0 0; font-size: 0.93rem; color: var(--ink-soft); }
+    .info svg { color: var(--hold); margin-top: 0.1rem; }
+
+    /* Cards */
+    .card { background: var(--card); border: 1px solid var(--rule); border-radius: var(--radius); margin-top: 1rem; overflow: hidden; scroll-margin-top: 1rem; }
+    .card-head { display: flex; align-items: center; gap: 0.75rem; padding: 0.9rem 1.15rem; border-bottom: 1px solid var(--rule); }
+    .card-head .ic { width: 2.25rem; height: 2.25rem; border-radius: 50%; background: var(--rx-wash); color: var(--rx); display: grid; place-items: center; flex: none; }
+    .card-head .ic.risk { background: var(--risk-wash); color: var(--risk); }
+    .card-head h2 { font-size: 1.2rem; }
+    .card-head p { margin: 0.1rem 0 0; color: var(--ink-soft); font-size: 0.93rem; }
+    .card-head .grow { flex: 1; min-width: 0; }
+    .tools { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.6rem; padding: 0.75rem 1.15rem; border-bottom: 1px solid var(--rule); }
+    .card-body { padding: 1rem 1.15rem; }
+
+    .alert { display: flex; gap: 0.65rem; align-items: flex-start; background: var(--card); border: 1px solid var(--rule); border-left: 5px solid var(--rx); border-radius: 0 var(--radius) var(--radius) 0; padding: 0.8rem 1rem; margin-top: 1rem; }
+    .alert svg { color: var(--rx); margin-top: 0.15rem; }
+
+    /* Rows */
+    .rows { list-style: none; margin: 0; padding: 0; }
+    .rows > li { border-top: 1px solid var(--rule); }
+    .rows > li:first-child { border-top: 0; }
+    .row { display: flex; align-items: center; gap: 0.85rem; padding: 0.85rem 1.15rem; }
+    .row .grow { flex: 1; min-width: 0; }
+    .row b { display: block; font-weight: 700; }
+    .row small { display: block; color: var(--ink-soft); font-size: 0.93rem; }
+    .pills { display: flex; gap: 0.35rem; flex: none; flex-wrap: wrap; justify-content: flex-end; }
+    .pill { font-size: 0.82rem; font-weight: 700; padding: 0.12rem 0.6rem; border-radius: 999px; background: var(--rx-wash); color: var(--rx-dark); white-space: nowrap; }
+    .pill.hold { background: var(--hold-wash); color: var(--hold); }
+    .pill.off { background: var(--paper); color: var(--ink-soft); }
+    .pill.new { background: var(--ink); color: #fff; }
+    .pill.risk { background: var(--risk-wash); color: var(--risk); }
+
+    /* Medicine rows open to show details */
+    details > summary { list-style: none; cursor: pointer; }
+    details > summary::-webkit-details-marker { display: none; }
+    details > summary:hover { background: #f7faf9; }
+    .chev { color: var(--ink-soft); transition: transform 0.15s; }
+    details[open] .chev { transform: rotate(90deg); }
+    @media (prefers-reduced-motion: reduce) { .chev { transition: none; } }
+    .med-name { font-weight: 700; display: block; }
+    .med-how { display: block; color: var(--ink-soft); font-size: 0.95rem; }
+    .med-how.missing { font-style: italic; }
+    .meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem 1.5rem; margin: 0; padding: 0.25rem 1.15rem 1rem 1.15rem; }
+    .meta dt { color: var(--ink-soft); font-size: 0.85rem; }
+    .meta dd { margin: 0; }
+
+    /* Appointment date badge */
+    .date { width: 3.25rem; flex: none; text-align: center; border: 1px solid var(--rule); border-radius: 10px; overflow: hidden; }
+    .date span { display: block; background: var(--rx); color: #fff; font-size: 0.8rem; font-weight: 700; padding: 0.1rem 0; }
+    .date b { display: block; font-size: 1.25rem; padding: 0.15rem 0; }
 
     /* Controls */
-    .controls { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem; margin-bottom: 0.9rem; }
-    .toggle { display: inline-flex; background: var(--label); border-radius: var(--radius-chip); padding: 0.25rem; border: 1px solid var(--rule); }
+    .toggle { display: inline-flex; background: var(--paper); border-radius: 999px; padding: 0.2rem; }
     .toggle input { position: absolute; opacity: 0; pointer-events: none; }
-    .toggle label { padding: 0.4rem 0.95rem; border-radius: var(--radius-chip); cursor: pointer; font-size: 0.97rem; }
-    .toggle input:checked + label { background: var(--ink); color: #fff; }
+    .toggle label { padding: 0.35rem 0.9rem; border-radius: 999px; cursor: pointer; font-size: 0.95rem; }
+    .toggle input:checked + label { background: var(--card); box-shadow: 0 0 0 1px var(--rule); font-weight: 700; }
     .toggle input:focus-visible + label { outline: 3px solid var(--rx); outline-offset: 1px; }
-    button { font: inherit; font-weight: 700; border-radius: var(--radius-chip); padding: 0.55rem 1.15rem; cursor: pointer; border: 2px solid var(--rx); background: transparent; color: var(--rx); }
-    button.solid { background: var(--rx); color: #fff; }
-    button:hover { filter: brightness(0.92); }
+    button, .btn { font: inherit; font-weight: 700; border-radius: 999px; padding: 0.5rem 1.1rem; cursor: pointer; border: 1.5px solid var(--rx); background: var(--card); color: var(--rx); text-decoration: none; display: inline-flex; align-items: center; gap: 0.45rem; }
+    button.solid, .btn.solid { background: var(--rx); color: #fff; }
+    button:hover, .btn:hover { filter: brightness(0.94); }
 
-    /* Medicine card: a pharmacy label */
-    .meds { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.75rem; }
-    .med { background: var(--label); border-radius: var(--radius-card); padding: 1rem 1.15rem 1rem 1.4rem; position: relative; overflow: hidden; }
-    .med::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 6px; background: var(--rx); }
-    .med.hold::before { background: var(--hold); }
-    .med.off::before { background: var(--rule); }
-    .med-top { display: flex; justify-content: space-between; gap: 1rem; align-items: start; }
-    .med h3 { margin: 0; font-size: 1.15rem; line-height: 1.3; }
-    .status { flex: none; font-size: 0.85rem; font-weight: 700; padding: 0.15rem 0.65rem; border-radius: var(--radius-chip); background: var(--rx-wash); color: var(--rx); }
-    .hold .status { background: var(--hold-wash); color: var(--hold); }
-    .badges { display: flex; gap: 0.35rem; flex: none; }
-    .new { flex: none; font-size: 0.85rem; font-weight: 700; padding: 0.15rem 0.65rem; border-radius: var(--radius-chip); background: var(--ink); color: #fff; }
-    .new-note { background: var(--label); border-radius: 10px; padding: 0.65rem 0.85rem; margin: 0 0 0.9rem; font-size: 0.97rem; }
-    .off .status { background: var(--paper); color: var(--ink-soft); }
-    .dose { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.6rem 0 0; }
-    .dose span { border: 1.5px solid var(--ink); border-radius: var(--radius-chip); padding: 0.15rem 0.7rem; font-weight: 700; font-size: 0.97rem; }
-    .dose span.missing { border-style: dashed; border-color: var(--ink-soft); color: var(--ink-soft); font-weight: 400; }
-    .directions { margin: 0.6rem 0 0; line-height: 1.45; }
-    .directions span { color: var(--ink-soft); }
-    .meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.7rem 1.5rem; margin: 0.85rem 0 0; padding-top: 0.75rem; border-top: 1px solid var(--rule); }
-    .meta dt { color: var(--ink-soft); font-size: 0.85rem; line-height: 1.3; }
-    .meta dd { margin: 0; font-size: 0.98rem; line-height: 1.4; }
+    .notice { background: var(--hold-wash); color: #6b3c06; border-radius: 10px; padding: 0.7rem 0.9rem; margin: 0; font-size: 0.95rem; }
+    .card .notice { margin: 1rem 1.15rem; }
+    .error { background: var(--risk-wash); color: var(--risk); border-radius: 10px; padding: 0.75rem 0.9rem; margin-top: 1rem; }
+    #loading { padding: 2rem 0; color: var(--ink-soft); }
 
-    /* Side panels */
-    .panel { background: var(--label); border-radius: var(--radius-card); padding: 1.1rem 1.15rem; }
-    .panel.allergy { border: 2px solid var(--risk); }
-    .panel.allergy h2 { color: var(--risk); }
-    .items { list-style: none; margin: 0; padding: 0; }
-    .items li { padding: 0.6rem 0; border-top: 1px solid var(--rule); }
-    .items li:first-child { border-top: 0; padding-top: 0; }
-    .items b { display: block; }
-    .items small { color: var(--ink-soft); font-size: 0.93rem; display: block; }
-    .flag { display: inline-block; margin-top: 0.25rem; font-size: 0.82rem; font-weight: 700; border-radius: var(--radius-chip); padding: 0.05rem 0.6rem; background: var(--paper); color: var(--ink-soft); }
-    .flag.high { background: var(--risk-wash); color: var(--risk); }
-    .when { font-weight: 700; }
-
-    .notice { background: var(--hold-wash); color: #6b3c06; border-radius: 10px; padding: 0.65rem 0.85rem; margin: 0; font-size: 0.95rem; }
-    .error { background: var(--risk-wash); color: var(--risk); border-radius: 10px; padding: 0.75rem 0.9rem; }
-
-    /* Share */
     textarea { width: 100%; min-height: 4.5rem; font: 0.85rem/1.4 "Atkinson Hyperlegible", system-ui, sans-serif; border: 1px solid var(--rule); border-radius: 8px; padding: 0.5rem; margin-top: 0.5rem; }
-    #qr { display: none; margin-top: 0.75rem; background: #fff; padding: 0.5rem; width: max-content; }
+    #qr { display: none; margin-top: 0.75rem; background: #fff; padding: 0.5rem; width: max-content; border: 1px solid var(--rule); border-radius: 8px; }
 
-    /* Signed-out */
-    .welcome { padding: 3rem 0 2rem; display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 3rem; align-items: start; }
-    .features { background: var(--label); border-radius: var(--radius-card); padding: 1.4rem 1.5rem; margin-top: 0.75rem; }
-    .features h2 { font-size: 1.15rem; }
-    .features ul { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.75rem; }
-    .features li { padding-left: 1.6rem; position: relative; color: var(--ink-soft); }
-    .features li::before { content: ""; position: absolute; left: 0; top: 0.45em; width: 0.9rem; height: 0.45rem; border-radius: 999px; background: var(--rx); }
-    .features b { color: var(--ink); }
-    @media (max-width: 56rem) { .welcome { grid-template-columns: 1fr; gap: 1.5rem; padding-top: 2rem; } }
-    .welcome h1 { font-size: clamp(2.2rem, 6vw, 3.6rem); line-height: 1.05; margin: 0 0 1rem; letter-spacing: -0.02em; }
-    .welcome p { font-size: 1.15rem; color: var(--ink-soft); }
-    .welcome .go { display: inline-block; margin-top: 0.75rem; background: var(--rx); color: #fff; font-weight: 700; padding: 0.75rem 1.5rem; border-radius: var(--radius-chip); text-decoration: none; }
-    .welcome .small { font-size: 0.95rem; margin-top: 1.25rem; }
+    /* Signed-out: a sign-in card */
+    .welcome { max-width: 30rem; margin: 2.5rem auto 0; background: var(--card); border: 1px solid var(--rule); border-radius: var(--radius); overflow: hidden; }
+    .welcome .top { padding: 1.75rem 1.5rem 1.5rem; }
+    .welcome h1 { font-size: 1.9rem; margin-bottom: 0.6rem; }
+    .welcome p { color: var(--ink-soft); margin: 0 0 1.25rem; }
+    .welcome .btn { width: 100%; justify-content: center; padding: 0.8rem 1rem; font-size: 1.05rem; }
+    .welcome .alt { margin: 0.9rem 0 0; text-align: center; font-size: 0.97rem; }
+    .welcome ul { list-style: none; margin: 0; padding: 0.5rem 0; border-top: 1px solid var(--rule); background: #fafcfb; }
+    .welcome li { display: flex; gap: 0.75rem; align-items: center; padding: 0.55rem 1.5rem; color: var(--ink-soft); font-size: 0.97rem; }
+    .welcome li svg { color: var(--rx); }
 
-    @media (max-width: 56rem) {
-      /* One column: allergies first, then medicines, then the rest. */
-      .layout { grid-template-columns: 1fr; gap: 1.5rem; }
-      .side { display: contents; }
-      .panel.allergy { order: 1; }
-      .meds-section { order: 2; }
-      .appts-panel { order: 3; }
-      .team-panel { order: 4; }
-      .share-panel { order: 5; }
-    }
-    @media (max-width: 34rem) {
-      .glance { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
-      .glance div { padding: 0.6rem 0.65rem; }
-      .glance b { font-size: 1.2rem; }
-      .glance small { font-size: 0.82rem; line-height: 1.25; display: block; }
+    footer.site { margin: 2.5rem 0 1.5rem; padding-top: 1rem; border-top: 1px solid var(--rule); color: var(--ink-soft); font-size: 0.9rem; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.4rem 1.5rem; }
+    footer.site p { margin: 0; }
+
+    @media (max-width: 40rem) {
+      /* Tiles become two columns, icon beside the words */
+      .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .tiles li:last-child { grid-column: 1 / -1; }
+      .tiles a { flex-direction: row; align-items: center; gap: 0.6rem; padding: 0.7rem 0.75rem; }
+      .tiles a > b, .tiles a > small { display: block; }
+      .tiles .txt { display: flex; flex-direction: column; min-width: 0; }
+      /* Status pills drop under the name instead of squeezing it */
+      .row { padding: 0.8rem 1rem; flex-wrap: wrap; row-gap: 0.4rem; }
+      .row .grow { flex: 1 1 calc(100% - 3rem); }
+      .row .chev { order: 2; }
+      .row .pills { order: 3; flex-basis: 100%; justify-content: flex-start; }
+      .row .date + .grow + .pills { padding-left: 4.1rem; }
+      .meta { grid-template-columns: 1fr; padding: 0.25rem 1rem 1rem; }
+      .profile { padding-top: 1.1rem; }
     }
     @media print {
       body { background: #fff; }
-      .bar, .controls button, .toggle, .share-panel, .banner, #signed-out, .skip, footer.site { display: none !important; }
-      .layout { grid-template-columns: 1fr; }
-      .med, .panel { border: 1px solid #999; break-inside: avoid; }
+      .appbar, .viewing, .tiles, .tools, .share-card, .info, .skip, footer.site, .chev { display: none !important; }
+      .card { break-inside: avoid; }
     }
   </style>
 </head>
 <body>
   <a class="skip" href="#main">Skip to main content</a>
-  <div class="wrap">
-    <header class="bar">
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-pill" viewBox="0 0 24 24"><path d="M10.5 20.5 3.5 13.5a4.95 4.95 0 1 1 7-7l7 7a4.95 4.95 0 1 1-7 7Z"/><path d="m8.5 8.5 7 7"/></symbol>
+    <symbol id="i-alert" viewBox="0 0 24 24"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></symbol>
+    <symbol id="i-team" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/></symbol>
+    <symbol id="i-qr" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM20 14v.01M14 20h.01M17 20h4v-3"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4M12 8h.01"/></symbol>
+    <symbol id="i-new" viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+    <symbol id="i-print" viewBox="0 0 24 24"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></symbol>
+  </svg>
+
+  <header>
+  <div class="appbar">
+    <div class="wrap">
       <a class="brand" href="./" aria-label="MedBuddy home">
-        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="11" width="26" height="10" rx="5" fill="#0e6b62"/><rect x="16" y="11" width="13" height="10" rx="5" fill="#ffffff" stroke="#0e6b62" stroke-width="2"/></svg>
+        <svg viewBox="0 0 32 32" aria-hidden="true"><rect x="3" y="11" width="26" height="10" rx="5" fill="#ffffff"/><rect x="16" y="11" width="13" height="10" rx="5" fill="#0e6b62" stroke="#ffffff" stroke-width="2"/></svg>
         MedBuddy
       </a>
-      <a href="./" id="sign-out" hidden>Sign out</a>
-    </header>
+      <a href="./" id="sign-out" class="out" hidden>Sign out</a>
+    </div>
+  </div>
+  <div class="viewing" id="viewing" hidden><div class="wrap">You are viewing the record of <strong id="v-name"></strong>.</div></div>
+  </header>
 
+  <div class="wrap">
     <main id="main" tabindex="-1">
     <section id="signed-out" class="welcome" aria-labelledby="welcome-title">
-      <div>
+      <div class="top">
         <h1 id="welcome-title">Every medicine, in one place.</h1>
-        <p>For caregivers. Sign in with the record of the person you look after to see their medicines and everything you need to keep them on track.</p>
-        <a class="go" href="./launch.html">Sign in to the record</a>
-        <p class="small">Or <a href="./launch/launch.html">choose a sample patient</a>.</p>
+        <p>For caregivers. Sign in with the record of the person you look after.</p>
+        <a class="btn solid" href="./launch.html">Sign in to the record</a>
+        <p class="alt">Or <a href="./launch/launch.html">choose a sample patient</a></p>
       </div>
-      <div class="features">
-        <h2>What you'll see</h2>
-        <ul>
-          <li><b>Current medicines</b> with the dose and how often to take each one</li>
-          <li><b>Who prescribed it and why</b>, from the prescription record</li>
-          <li><b>Allergies</b>, with high-risk ones marked</li>
-          <li><b>Upcoming appointments</b> and <b>refill dates</b></li>
-          <li><b>A QR code</b> to share the list with a clinic, and a printable copy</li>
-        </ul>
-      </div>
+      <ul aria-label="What you'll see">
+        <li><svg class="i" aria-hidden="true"><use href="#i-pill"/></svg>Medicines with dose, how often and why</li>
+        <li><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg>Allergies, with high-risk ones marked</li>
+        <li><svg class="i" aria-hidden="true"><use href="#i-cal"/></svg>Upcoming appointments and refill dates</li>
+        <li><svg class="i" aria-hidden="true"><use href="#i-qr"/></svg>A QR code to share with a clinic</li>
+      </ul>
     </section>
 
     <p id="loading" role="status" aria-live="polite" hidden>Loading the medicine list…</p>
     <p id="page-error" class="error" role="alert" hidden></p>
 
     <div id="record" hidden>
-      <section class="hero" aria-labelledby="who">
-        <h1 id="who" tabindex="-1"><span>Medicines for</span><b id="p-name"></b></h1>
-        <ul class="facts">
-          <li>Age <strong id="p-age"></strong></li>
-          <li>Born <strong id="p-birth"></strong></li>
-          <li>Gender <strong id="p-gender"></strong></li>
-        </ul>
-        <div class="glance" id="glance"></div>
-        <p class="banner">Synthetic test data from the SMART Health IT sandbox. Not medical advice: follow the prescriber's and pharmacist's instructions.</p>
+      <section class="profile" aria-labelledby="who">
+        <div class="avatar" id="p-initials" aria-hidden="true"></div>
+        <div>
+          <h1 id="who" tabindex="-1"><span id="p-name"></span></h1>
+          <ul class="facts">
+            <li>Age <strong id="p-age"></strong></li>
+            <li>Born <strong id="p-birth"></strong></li>
+            <li>Gender <strong id="p-gender"></strong></li>
+          </ul>
+        </div>
       </section>
 
-      <div class="layout">
-        <section class="meds-section" aria-labelledby="h-meds">
-          <h2 id="h-meds">Medicines</h2>
-          <div class="controls">
-            <div class="toggle" role="radiogroup" aria-label="Which medicines to show">
-              <input type="radio" name="view" id="v-current" value="current" checked><label for="v-current">Current</label>
-              <input type="radio" name="view" id="v-all" value="all"><label for="v-all">All on record</label>
-            </div>
-            <button type="button" id="print">Print for the pharmacy</button>
+      <nav aria-label="Sections">
+        <ul class="tiles">
+          <li><a href="#sec-meds"><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-pill"/></svg></span><span class="txt"><b>Medicines</b><small id="t-meds"></small></span></a></li>
+          <li><a href="#sec-allergies"><span class="ic risk"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg></span><span class="txt"><b>Allergies</b><small id="t-allergies"></small></span></a></li>
+          <li><a href="#sec-appts"><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-cal"/></svg></span><span class="txt"><b>Appointments</b><small id="t-appts"></small></span></a></li>
+          <li><a href="#sec-team"><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-team"/></svg></span><span class="txt"><b>Care team</b><small id="t-team"></small></span></a></li>
+          <li><a href="#sec-share"><span class="ic"><svg class="i" aria-hidden="true"><use href="#i-qr"/></svg></span><span class="txt"><b>Share</b><small>QR code</small></span></a></li>
+        </ul>
+      </nav>
+
+      <p class="info"><svg class="i" aria-hidden="true"><use href="#i-info"/></svg><span>Synthetic test data from the SMART Health IT sandbox. Not medical advice: follow the prescriber's and pharmacist's instructions.</span></p>
+
+      <p class="alert" id="new-note" hidden></p>
+
+      <section class="card" id="sec-allergies" aria-labelledby="h-allergies">
+        <div class="card-head">
+          <span class="ic risk"><svg class="i" aria-hidden="true"><use href="#i-alert"/></svg></span>
+          <div class="grow"><h2 id="h-allergies">Allergies</h2><p>Check these before any new medicine.</p></div>
+        </div>
+        <div id="allergies"></div>
+      </section>
+
+      <section class="card" id="sec-meds" aria-labelledby="h-meds">
+        <div class="card-head">
+          <span class="ic"><svg class="i" aria-hidden="true"><use href="#i-pill"/></svg></span>
+          <div class="grow"><h2 id="h-meds">Medicines</h2><p id="meds-note"></p></div>
+        </div>
+        <div class="tools">
+          <div class="toggle" role="radiogroup" aria-label="Which medicines to show">
+            <input type="radio" name="view" id="v-current" value="current" checked><label for="v-current">Current</label>
+            <input type="radio" name="view" id="v-all" value="all"><label for="v-all">All on record</label>
           </div>
-          <p class="lead" id="meds-note"></p>
-          <p class="new-note" id="new-note" hidden></p>
-          <div id="meds"></div>
-        </section>
+          <button type="button" id="print"><svg class="i" aria-hidden="true"><use href="#i-print"/></svg>Print</button>
+        </div>
+        <div id="meds"></div>
+      </section>
 
-        <aside class="side">
-          <section class="panel allergy" aria-labelledby="h-allergies">
-            <h2 id="h-allergies">Allergies</h2>
-            <p class="lead">Check these before any new medicine.</p>
-            <div id="allergies"></div>
-          </section>
+      <section class="card" id="sec-appts" aria-labelledby="h-appts">
+        <div class="card-head">
+          <span class="ic"><svg class="i" aria-hidden="true"><use href="#i-cal"/></svg></span>
+          <div class="grow"><h2 id="h-appts">Upcoming appointments</h2></div>
+        </div>
+        <div id="appointments"></div>
+      </section>
 
-          <section class="panel appts-panel" aria-labelledby="h-appts">
-            <h2 id="h-appts">Upcoming appointments</h2>
-            <div id="appointments"></div>
-          </section>
+      <section class="card" id="sec-team" aria-labelledby="h-team">
+        <div class="card-head">
+          <span class="ic"><svg class="i" aria-hidden="true"><use href="#i-team"/></svg></span>
+          <div class="grow"><h2 id="h-team">Care team</h2><p>Who prescribes the current medicines.</p></div>
+        </div>
+        <div id="team"></div>
+      </section>
 
-          <section class="panel team-panel" aria-labelledby="h-team">
-            <h2 id="h-team">Care team</h2>
-            <p class="lead">Who prescribes the current medicines.</p>
-            <div id="team"></div>
-          </section>
-
-          <section class="panel share-panel" aria-labelledby="h-share">
-            <h2 id="h-share">Share with a clinic</h2>
-            <p class="lead">Creates a QR code the clinic can scan instead of asking you to write the list out. It holds the current medicines, allergies and reasons, encrypted.</p>
-            <button type="button" class="solid" id="share">Create QR code</button>
-            <p id="share-status" class="lead" role="status" aria-live="polite" style="margin-top:0.75rem"></p>
-            <div id="qr" role="img" aria-label="QR code for the SMART Health Link"></div>
-            <p id="share-open" hidden><a id="share-open-link" target="_blank" rel="noopener">Open what the clinic will see</a></p>
-            <textarea id="share-link" hidden readonly aria-label="SMART Health Link"></textarea>
-          </section>
-
-        </aside>
-      </div>
-
+      <section class="card share-card" id="sec-share" aria-labelledby="h-share">
+        <div class="card-head">
+          <span class="ic"><svg class="i" aria-hidden="true"><use href="#i-qr"/></svg></span>
+          <div class="grow"><h2 id="h-share">Share with a clinic</h2><p>A QR code the clinic can scan instead of an intake form. It holds the current medicines, allergies and reasons, encrypted.</p></div>
+        </div>
+        <div class="card-body">
+          <button type="button" class="solid" id="share">Create QR code</button>
+          <p id="share-status" role="status" aria-live="polite" style="margin:0.75rem 0 0;color:var(--ink-soft);font-size:0.95rem;"></p>
+          <div id="qr" role="img" aria-label="QR code for the SMART Health Link"></div>
+          <p id="share-open" hidden style="margin:0.75rem 0 0;"><a id="share-open-link" target="_blank" rel="noopener">Open what the clinic will see</a></p>
+          <textarea id="share-link" hidden readonly aria-label="SMART Health Link"></textarea>
+        </div>
+      </section>
     </div>
     </main>
 
@@ -301,6 +353,8 @@
       input.addEventListener("change", renderMedicines);
     });
     document.getElementById("print").addEventListener("click", function () { window.print(); });
+    // Printing shows every medicine's details.
+    window.addEventListener("beforeprint", function () { document.querySelectorAll("#meds details").forEach(function (d) { d.open = true; }); });
     document.getElementById("share").addEventListener("click", function () {
       createHealthLink().catch(function (error) {
         document.getElementById("share-status").textContent = "The QR code was not created: " + (error.message || String(error)) + ". Try again.";
@@ -501,38 +555,36 @@
       document.getElementById("sign-out").hidden = false;
 
       var p = data.patient;
-      document.getElementById("p-name").textContent = humanName(p.name, true);
+      var name = humanName(p.name, true);
+      document.getElementById("p-name").textContent = name;
+      document.getElementById("v-name").textContent = name;
+      document.getElementById("viewing").hidden = false;
+      document.getElementById("p-initials").textContent = initials(name);
       document.getElementById("p-birth").textContent = p.birthDate ? niceDate(p.birthDate) : "Not recorded";
       document.getElementById("p-age").textContent = p.birthDate ? formatAge(p.birthDate) : "Not recorded";
-      document.getElementById("p-gender").textContent = p.gender || "Not recorded";
-      document.title = "MedBuddy | " + humanName(p.name, true);
+      document.getElementById("p-gender").textContent = p.gender ? capitalize(p.gender) : "Not recorded";
+      document.title = "MedBuddy | " + name;
 
-      renderGlance();
       // Move focus to the person's name so screen readers announce the page.
       document.getElementById("who").focus();
       renderAllergies();
       renderAppointments();
       renderCareTeam();
       renderMedicines();
+      renderTiles();
     }
 
-    // The three numbers a caregiver checks first.
-    function renderGlance() {
-      var holder = document.getElementById("glance");
-      holder.textContent = "";
-      var current = data.meds.status === "ok" ? medicineRows(data.meds.items, "current").length : "–";
-      var high = data.allergies.status === "ok" ? data.allergies.items.filter(function (a) { return a.criticality === "high"; }).length : "–";
-      var next = data.appointments.status === "ok" && upcoming().length ? niceDate(apptStart(upcoming()[0])) : "None found";
-      [
-        [current, current === 1 ? "current medicine" : "current medicines", ""],
-        [high, high === 1 ? "high-risk allergy" : "high-risk allergies", high > 0 ? "risk" : ""],
-        [next, "next appointment", ""]
-      ].forEach(function (g) {
-        var div = el("div", g[2]);
-        div.appendChild(el("b", "", String(g[0])));
-        div.appendChild(el("small", "", g[1]));
-        holder.appendChild(div);
-      });
+    // Shortcut tiles: one short line under each, from the same data.
+    function renderTiles() {
+      var current = data.meds.status === "ok" ? medicineRows(data.meds.items, "current").length : null;
+      var allergies = data.allergies.status === "ok" ? data.allergies.items.length : null;
+      var high = data.allergies.status === "ok" ? data.allergies.items.filter(function (a) { return a.criticality === "high"; }).length : 0;
+      var next = data.appointments.status === "ok" && upcoming().length ? niceDate(apptStart(upcoming()[0])) : "None upcoming";
+      var team = document.querySelectorAll("#team .rows > li").length;
+      document.getElementById("t-meds").textContent = current == null ? "Unavailable" : current + " current";
+      document.getElementById("t-allergies").textContent = allergies == null ? "Unavailable" : high ? high + " high risk" : allergies + " recorded";
+      document.getElementById("t-appts").textContent = next;
+      document.getElementById("t-team").textContent = team === 1 ? "1 prescriber" : team + " prescribers";
     }
 
     function renderMedicines() {
@@ -540,27 +592,30 @@
       var view = document.querySelector("input[name=view]:checked").value;
       var holder = document.getElementById("meds");
       var note = document.getElementById("meds-note");
+      var newNote = document.getElementById("new-note");
       holder.textContent = "";
+      newNote.hidden = true;
       var r = data.meds;
       if (r.status !== "ok") { note.textContent = ""; holder.appendChild(notice(missingText(r, "medicine"))); return; }
       var rows = medicineRows(r.items, view);
       note.textContent = view === "current"
-        ? "Medicines whose most recent prescription is active or on hold. Ask the pharmacist before stopping or changing any of them."
-        : "Every medicine on record, with the status of its most recent prescription.";
+        ? "Active prescriptions. Ask the pharmacist before stopping or changing any."
+        : "Every medicine on record, with its latest status.";
       if (!rows.length) {
         holder.appendChild(notice(view === "current"
           ? "No active prescriptions were found in this record. That does not confirm the person takes no medicines: over-the-counter medicines and prescriptions from other clinics may be missing."
           : missingText(r, "medicine")));
         return;
       }
-      var newNote = document.getElementById("new-note");
       var fresh = view === "current" ? rows.filter(isNew) : [];
-      newNote.hidden = !fresh.length;
-      newNote.textContent = fresh.length
-        ? "New in the last 90 days: " + fresh.map(function (g) { return medicineName(g.latest); }).join(", ") + "."
-        : "";
-      var list = el("ul", "meds");
-      rows.forEach(function (g) { list.appendChild(medicineCard(g, view)); });
+      if (fresh.length) {
+        newNote.textContent = "";
+        newNote.appendChild(icon("i-new"));
+        newNote.appendChild(el("span", "", "New in the last 90 days: " + fresh.map(function (g) { return medicineName(g.latest); }).join(", ") + "."));
+        newNote.hidden = false;
+      }
+      var list = el("ul", "rows");
+      rows.forEach(function (g) { list.appendChild(medicineRow(g, view)); });
       holder.appendChild(list);
     }
 
@@ -569,42 +624,41 @@
       return !!g.first && ACTIVE.indexOf(g.latest.status) >= 0 && Date.now() - Date.parse(g.first) <= 90 * 86400000;
     }
 
-    // One pharmacy-label card: name and status, dose and how often,
-    // then who prescribed it, why, when, and the refill.
-    function medicineCard(g, view) {
+    // One medicine as a row that opens: name, how to take it and status on
+    // the row; who prescribed it, why, when and the refill when opened.
+    function medicineRow(g, view) {
       var m = g.latest;
       var status = m.status || "unknown";
-      var li = el("li", "med" + (status === "on-hold" ? " hold" : ACTIVE.indexOf(status) >= 0 ? "" : " off"));
-      var top = el("div", "med-top");
-      top.appendChild(el("h3", "", medicineName(m)));
-      var badges = el("div", "badges");
-      if (view === "current" && isNew(g)) badges.appendChild(el("span", "new", "New"));
-      badges.appendChild(el("span", "status", statusWord(status)));
-      top.appendChild(badges);
-      li.appendChild(top);
-
-      // Dose and how often as chips when the record has them as data.
-      // If the prescription only has written directions, show those instead.
+      var li = el("li");
+      var det = el("details");
+      var sum = el("summary", "row");
+      var text = el("span", "grow");
+      text.appendChild(el("span", "med-name", medicineName(m)));
+      // Dose and how often from the record's data; else its written directions.
       var d = doseText(m), often = howOften(m), written = writtenDirections(m);
-      if (d || often || !written) {
-        var dose = el("div", "dose");
-        dose.appendChild(el("span", d ? "" : "missing", d || "Dose not recorded"));
-        dose.appendChild(el("span", often ? "" : "missing", often || "How often not recorded"));
-        li.appendChild(dose);
-      }
-      if (written) { var dir = el("p", "directions"); dir.appendChild(el("span", "", "How to take: ")); dir.appendChild(el("strong", "", written)); li.appendChild(dir); }
+      var how = (d || often) ? [d, often].filter(Boolean).join(", ") : written;
+      text.appendChild(el("span", "med-how" + (how ? "" : " missing"), how ? capitalize(how) : "Dose and how often not recorded"));
+      sum.appendChild(text);
+      var pills = el("span", "pills");
+      if (view === "current" && isNew(g)) pills.appendChild(el("span", "pill new", "New"));
+      pills.appendChild(el("span", "pill" + (status === "on-hold" ? " hold" : ACTIVE.indexOf(status) >= 0 ? "" : " off"), statusWord(status)));
+      sum.appendChild(pills);
+      var chev = icon("i-chev"); chev.setAttribute("class", "i chev"); sum.appendChild(chev);
+      det.appendChild(sum);
 
       var meta = el("dl", "meta");
+      if ((d || often) && written) addMeta(meta, "Directions", written);
       addMeta(meta, "Prescribed by", prescriber(m));
       addMeta(meta, "Why", reasonText(m));
       if (view === "current") {
         addMeta(meta, "Last prescribed", m.authoredOn ? niceDate(m.authoredOn) : "Not recorded");
         addMeta(meta, "Refill", refillText(g));
       } else {
-        addMeta(meta, "Prescribed", g.count === 1 ? "once" : g.count + " times");
+        addMeta(meta, "Prescribed", g.count === 1 ? "Once" : g.count + " times");
         addMeta(meta, "Between", (g.first ? niceDate(g.first) : "?") + " and " + (m.authoredOn ? niceDate(m.authoredOn) : "?"));
       }
-      li.appendChild(meta);
+      det.appendChild(meta);
+      li.appendChild(det);
       return li;
     }
 
@@ -626,12 +680,14 @@
       });
       var people = Object.keys(team).map(function (k) { return team[k]; }).sort(function (a, b) { return b.count - a.count; });
       if (!people.length) { holder.appendChild(notice("No prescribers are recorded for the current medicines.")); return; }
-      var list = el("ul", "items");
+      var list = el("ul", "rows");
       people.forEach(function (t) {
-        var li = el("li");
-        li.appendChild(el("b", "", t.name));
-        li.appendChild(el("small", "", t.count + (t.count === 1 ? " current medicine" : " current medicines")));
-        li.appendChild(el("small", "", t.phone ? "Phone: " + t.phone : "Phone: not recorded"));
+        var li = el("li", "row");
+        li.appendChild(el("span", "avatar small", initials(t.name.replace(/^Dr\.?\s+/, ""))));
+        var text = el("span", "grow");
+        text.appendChild(el("b", "", t.name));
+        text.appendChild(el("small", "", (t.count === 1 ? "1 current medicine" : t.count + " current medicines") + ". " + (t.phone ? "Phone: " + t.phone : "Phone not recorded") + "."));
+        li.appendChild(text);
         list.appendChild(li);
       });
       holder.appendChild(list);
@@ -643,20 +699,23 @@
       var r = data.allergies;
       if (r.status !== "ok" || !r.items.length) { holder.appendChild(notice(missingText(r, "allergy"))); return; }
       var rows = r.items.slice().sort(function (a, b) { return (a.criticality === "high" ? 0 : 1) - (b.criticality === "high" ? 0 : 1); });
-      var list = el("ul", "items");
+      var list = el("ul", "rows");
       rows.forEach(function (a) {
         var rx = (a.reaction || [])[0] || {};
-        var li = el("li");
-        li.appendChild(el("b", "", codeText(a.code) || "Unnamed substance"));
+        var li = el("li", "row");
+        var text = el("span", "grow");
+        text.appendChild(el("b", "", codeText(a.code) || "Unnamed substance"));
         var reaction = (rx.manifestation || []).map(codeText).filter(Boolean).join(", ");
-        if (reaction || rx.severity) {
-          li.appendChild(el("small", "", "Reaction: " + (reaction || "not recorded")));
-          li.appendChild(el("small", "", "Severity: " + (rx.severity ? capitalize(rx.severity) : "not recorded")));
-        } else {
-          li.appendChild(el("small", "", "Reaction and severity not recorded"));
-        }
-        li.appendChild(el("small", "", "Status: " + (capitalize(codeText(a.clinicalStatus)) || "Not recorded")));
-        li.appendChild(el("span", "flag" + (a.criticality === "high" ? " high" : ""), riskWord(a.criticality)));
+        var parts = [];
+        parts.push(reaction ? "Reaction: " + reaction : "Reaction not recorded");
+        if (rx.severity) parts.push("Severity: " + capitalize(rx.severity));
+        var st = codeText(a.clinicalStatus);
+        if (st) parts.push("Status: " + capitalize(st));
+        text.appendChild(el("small", "", parts.join(". ") + "."));
+        li.appendChild(text);
+        var pills = el("span", "pills");
+        pills.appendChild(el("span", "pill" + (a.criticality === "high" ? " risk" : " off"), riskWord(a.criticality)));
+        li.appendChild(pills);
         list.appendChild(li);
       });
       holder.appendChild(list);
@@ -672,7 +731,7 @@
     function apptStart(a) { return a.start || (a.requestedPeriod && a.requestedPeriod[0] && a.requestedPeriod[0].start); }
 
     // Reads start, description (else serviceType, reasonCode, appointmentType)
-    // and status, e.g. "Thu 18 Dec 2026, 11:00 · Pre-surgery evaluation · booked".
+    // and status. Shown as a date badge, the time and the reason.
     function renderAppointments() {
       var holder = document.getElementById("appointments");
       holder.textContent = "";
@@ -683,17 +742,39 @@
         holder.appendChild(notice("No upcoming appointments were found in this record. Appointments booked at other clinics will not show here."));
         return;
       }
-      var list = el("ul", "items");
+      var list = el("ul", "rows");
       items.forEach(function (a) {
-        var li = el("li");
+        var li = el("li", "row");
         var start = new Date(apptStart(a));
-        li.appendChild(el("b", "when", start.toLocaleDateString(undefined, { weekday: "short", day: "numeric", month: "short", year: "numeric" }) + ", " + start.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })));
+        var badge = el("span", "date");
+        badge.setAttribute("aria-hidden", "true");
+        badge.appendChild(el("span", "", start.toLocaleDateString(undefined, { month: "short" })));
+        badge.appendChild(el("b", "", String(start.getDate())));
+        li.appendChild(badge);
+        var text = el("span", "grow");
         var reason = a.description || (a.serviceType || []).map(codeText).filter(Boolean).join(", ") || (a.reasonCode || []).map(codeText).filter(Boolean).join(", ") || codeText(a.appointmentType);
-        li.appendChild(el("small", "", "Reason: " + (reason || "not recorded")));
-        li.appendChild(el("span", "flag", statusWord(a.status || "unknown")));
+        text.appendChild(el("b", "", reason || "Reason not recorded"));
+        text.appendChild(el("small", "", start.toLocaleDateString(undefined, { weekday: "long", day: "numeric", month: "long", year: "numeric" }) + " at " + start.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" })));
+        li.appendChild(text);
+        var pills = el("span", "pills");
+        pills.appendChild(el("span", "pill", statusWord(a.status || "unknown")));
+        li.appendChild(pills);
         list.appendChild(li);
       });
       holder.appendChild(list);
+    }
+
+    // "Reyna Ziemann" -> "RZ"
+    function initials(name) {
+      var words = name.split(/\s+/).filter(function (w) { return /^[A-Za-z]/.test(w); });
+      if (!words.length) return "?";
+      return (words[0].charAt(0) + (words.length > 1 ? words[words.length - 1].charAt(0) : "")).toUpperCase();
+    }
+    function icon(id) {
+      var s = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      s.setAttribute("class", "i"); s.setAttribute("aria-hidden", "true");
+      var u = document.createElementNS("http://www.w3.org/2000/svg", "use");
+      u.setAttribute("href", "#" + id); s.appendChild(u); return s;
     }
 
     // Says what is actually known. An empty answer is never shown as "none".
