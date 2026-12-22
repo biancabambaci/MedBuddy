@@ -116,6 +116,9 @@
     .med-for b { display: inline; font-weight: 600; }
     .med-for.missing { color: var(--ink-soft); font-style: italic; }
     .meta .wide { grid-column: 1 / -1; }
+    .facts-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.2rem; }
+    .facts-list b { font-weight: 600; }
+    .meta .fine { margin: 0.4rem 0 0; color: var(--ink-soft); font-size: 0.85rem; }
     .meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem 1.5rem; margin: 0; padding: 0.25rem 1.15rem 1rem 1.15rem; }
     .meta dt { color: var(--ink-soft); font-size: 0.85rem; }
     .meta dd { margin: 0; }
@@ -310,7 +313,7 @@
     </main>
 
     <footer class="site">
-      <p>MedBuddy is a portfolio project by Bianca Bambaci, built with SMART on FHIR. It uses synthetic test data only. Medicine types come from the National Library of Medicine's RxClass, and descriptions from MedlinePlus.</p>
+      <p>MedBuddy is a portfolio project by Bianca Bambaci, built with SMART on FHIR. It uses synthetic test data only. Medicine information comes from the US National Library of Medicine's RxClass.</p>
       <p><a href="https://github.com/biancabambaci/MedBuddy">Source code on GitHub</a></p>
     </footer>
   </div>
@@ -648,7 +651,7 @@
       var why = reasonText(m);
       var forLine = el("span", "med-for" + (why === "Not recorded" ? " missing" : ""));
       forLine.appendChild(el("b", "", "For: "));
-      forLine.appendChild(document.createTextNode(why === "Not recorded" ? "reason not recorded in the prescription" : why));
+      forLine.appendChild(document.createTextNode(why === "Not recorded" ? "reason not recorded in the prescription" : capitalize(why.split(", ").map(plainWords).join(", "))));
       text.appendChild(forLine);
       sum.appendChild(text);
       var pills = el("span", "pills");
@@ -674,63 +677,126 @@
       return li;
     }
 
-    // WHAT IT IS: the medicine's drug class, from the US National Library of
-    // Medicine's RxClass service (classType "EPC", e.g. "Calcium Channel
-    // Blocker"), looked up by the prescription's RxNorm code (RxCUI). Plus a
-    // link to MedlinePlus Connect (by RxCUI and name), which opens the
-    // plain-language MedlinePlus page about that medicine. If the lookup
-    // fails, the row says so.
-    var drugClassCache = {};
+    // WHAT IT IS: looked up by the prescription's RxNorm code (RxCUI) in the
+    // US National Library of Medicine's RxClass service. Only the code is
+    // sent, never patient details. From the answer MedBuddy keeps:
+    //   main ingredient  minConcept entries with tty "IN" (e.g. "amlodipine")
+    //   often used for   rela "may_treat" from MED-RT (e.g. "Hypertension"),
+    //                    put into everyday words with PLAIN_WORDS below.
+    // Other relations, such as "ci_with" (should not be used with), are
+    // ignored. If the lookup fails, the row says so.
+    var drugInfoCache = {};
     function rxcuiOf(m) {
       var c = ((m.medicationCodeableConcept || {}).coding || []).filter(function (x) { return /rxnorm/i.test(x.system || ""); })[0];
       return c && c.code ? String(c.code) : null;
     }
-    function drugClass(rxcui) {
-      if (!drugClassCache[rxcui]) {
-        drugClassCache[rxcui] = fetch("https://rxnav.nlm.nih.gov/REST/rxclass/class/byRxcui.json?rxcui=" + encodeURIComponent(rxcui))
+    function drugInfo(rxcui) {
+      if (!drugInfoCache[rxcui]) {
+        drugInfoCache[rxcui] = fetch("https://rxnav.nlm.nih.gov/REST/rxclass/class/byRxcui.json?rxcui=" + encodeURIComponent(rxcui))
           .then(function (res) { if (!res.ok) throw new Error(res.status); return res.json(); })
           .then(function (json) {
-            var seen = {};
+            var ingredients = {}, uses = {};
             ((json.rxclassDrugInfoList || {}).rxclassDrugInfo || []).forEach(function (info) {
-              var c = info.rxclassMinConceptItem || {};
-              if (c.classType === "EPC" && c.className) seen[c.className] = true;
+              var drug = info.minConcept || {}, c = info.rxclassMinConceptItem || {};
+              if (drug.tty === "IN" && drug.name) ingredients[drug.name] = true;
+              if (info.rela === "may_treat" && c.className) uses[plainWords(c.className)] = true;
             });
-            // Keep the plainest names: drop "Dihydropyridine Calcium Channel
-            // Blocker" when "Calcium Channel Blocker" is also listed.
-            var names = Object.keys(seen);
-            return names.filter(function (n) {
-              return !names.some(function (o) { return o !== n && n.slice(-o.length - 1) === " " + o; });
-            });
+            return { ingredients: Object.keys(ingredients), uses: Object.keys(uses) };
           });
       }
-      return drugClassCache[rxcui];
+      return drugInfoCache[rxcui];
     }
+
+    // Everyday words for common medical terms. Anything not listed is shown
+    // as the library writes it.
+    var PLAIN_WORDS = {
+      "hypertension": "high blood pressure",
+      "hypotension": "low blood pressure",
+      "hyperlipidemias": "high cholesterol",
+      "hypercholesterolemia": "high cholesterol",
+      "hyperlipidemia": "high cholesterol",
+      "essential hypertension": "high blood pressure",
+      "chronic congestive heart failure": "long-term heart failure",
+      "congestive heart failure": "heart failure",
+      "prediabetes": "prediabetes (blood sugar higher than normal)",
+      "acute bronchitis": "chest infection (bronchitis)",
+      "viral sinusitis": "sinus infection",
+      "acute viral pharyngitis": "sore throat",
+      "chronic pain": "long-term pain",
+      "edema": "swelling from fluid build-up",
+      "heart failure": "heart failure",
+      "coronary artery disease": "heart disease",
+      "coronary disease": "heart disease",
+      "angina pectoris": "chest pain (angina)",
+      "angina pectoris, variant": "chest pain (angina)",
+      "angina, stable": "chest pain (angina)",
+      "myocardial infarction": "heart attack",
+      "atrial fibrillation": "irregular heartbeat",
+      "stroke": "stroke",
+      "thrombosis": "blood clots",
+      "diabetes mellitus, type 2": "type 2 diabetes",
+      "diabetes mellitus": "diabetes",
+      "hypothyroidism": "underactive thyroid",
+      "asthma": "asthma",
+      "pulmonary disease, chronic obstructive": "COPD (long-term lung disease)",
+      "gastroesophageal reflux": "acid reflux (heartburn)",
+      "peptic ulcer": "stomach ulcers",
+      "pain": "pain",
+      "postoperative pain": "pain after surgery",
+      "fever": "fever",
+      "inflammation": "swelling and inflammation",
+      "arthritis, rheumatoid": "rheumatoid arthritis",
+      "osteoarthritis": "osteoarthritis (joint wear)",
+      "depressive disorder": "depression",
+      "depression": "depression",
+      "anxiety disorders": "anxiety",
+      "sleep initiation and maintenance disorders": "trouble sleeping",
+      "pruritus": "itching",
+      "urticaria": "hives",
+      "rhinitis, allergic, seasonal": "seasonal allergies",
+      "hypersensitivity": "allergies",
+      "bacterial infections": "bacterial infections",
+      "urinary tract infections": "urinary tract infections",
+      "seizures": "seizures",
+      "epilepsy": "epilepsy (seizures)",
+      "migraine disorders": "migraines",
+      "nausea": "nausea",
+      "vomiting": "vomiting",
+      "constipation": "constipation",
+      "osteoporosis": "weak bones (osteoporosis)",
+      "anemia": "low iron or anemia",
+      "obesity": "weight management"
+    };
+    function plainWords(term) {
+      var plain = PLAIN_WORDS[term.toLowerCase()];
+      return plain || term.charAt(0).toLowerCase() + term.slice(1);
+    }
+
     function addWhatItIs(dl, m) {
       var div = el("div", "wide");
       div.appendChild(el("dt", "", "What it is"));
       var dd = el("dd");
       var rxcui = rxcuiOf(m);
       if (!rxcui) {
-        dd.textContent = "Not available: the prescription has no RxNorm code to look it up.";
+        dd.textContent = "Not available for this prescription.";
       } else {
-        var cls = el("span", "", "Looking up the medicine type…");
-        dd.appendChild(cls);
-        drugClass(rxcui).then(function (names) {
-          cls.textContent = names.length
-            ? "Medicine type: " + names.join(", ") + ". "
-            : "Medicine type not listed by the National Library of Medicine. ";
+        dd.textContent = "Looking it up…";
+        drugInfo(rxcui).then(function (info) {
+          dd.textContent = "";
+          var list = el("ul", "facts-list");
+          function line(label, values) {
+            var li = el("li");
+            li.appendChild(el("b", "", label + ": "));
+            li.appendChild(document.createTextNode(values.length ? values.join(", ") : "not listed"));
+            list.appendChild(li);
+          }
+          line(info.ingredients.length > 1 ? "Main ingredients" : "Main ingredient", info.ingredients);
+          line("Often used for", info.uses);
+          dd.appendChild(list);
+          dd.appendChild(el("p", "fine", "General information from the US National Library of Medicine. Why this person takes it is the \u201cFor\u201d line above."));
         }).catch(function () {
-          cls.textContent = "The medicine type could not be looked up right now. ";
+          dd.textContent = "Could not be looked up right now. Try again later.";
         });
-        var a = el("a", "", "Read what it is and how it is used on MedlinePlus");
-        a.href = "https://connect.medlineplus.gov/application?mainSearchCriteria.v.cs=2.16.840.1.113883.6.88&mainSearchCriteria.v.c="
-          + encodeURIComponent(rxcui)
-          // The name too, so MedlinePlus still finds the medicine if it doesn't know the code.
-          + "&mainSearchCriteria.v.dn=" + encodeURIComponent(medicineName(m))
-          + "&informationRecipient.languageCode.c=en";
-        a.target = "_blank"; a.rel = "noopener";
-        a.appendChild(el("span", "sr-only", " (opens in a new tab)"));
-        dd.appendChild(a);
       }
       div.appendChild(dd);
       dl.appendChild(div);

@@ -12,7 +12,7 @@ At every appointment and pharmacy visit, caregivers are asked the same questions
 
 ## Features
 
-- **A portal-style medicine list:** each medicine shows its dose, how often, what it is for and its status. It opens to show what the medicine is (its drug type, with a link to MedlinePlus), the prescriber, last prescribed date and refill due date. Repeat prescriptions are grouped, so each medicine appears once.
+- **A portal-style medicine list:** each medicine shows its dose, how often, what it is for and its status. It opens to show what the medicine is (its main ingredient and what it is often used for, in everyday words), the prescriber, last prescribed date and refill due date. Repeat prescriptions are grouped, so each medicine appears once.
 - **New medicines flagged:** anything first prescribed in the last 90 days is tagged "New".
 - **Allergies:** substance, reaction, severity and risk.
 - **Upcoming appointments** and **care team**: who prescribes what.
@@ -52,7 +52,7 @@ sequenceDiagram
 | Upcoming appointments | Appointment |
 | Refill due dates | MedicationDispense |
 
-**Built with:** HTML, CSS and JavaScript, with no framework or build step, hosted on GitHub Pages. It uses [fhirclient.js](https://docs.smarthealthit.org/client-js/) for SMART on FHIR, the [SMART Health IT sandbox](https://launch.smarthealthit.org/) for synthetic patients, [RxClass](https://lhncbc.nlm.nih.gov/RxNav/APIs/RxClassAPIs.html) and [MedlinePlus](https://medlineplus.gov/) for medicine information, [IPS](https://hl7.org/fhir/uv/ips/) and [SMART Health Links](https://hl7.org/fhir/uv/smart-health-cards-and-links/links-specification.html) for sharing, and the [Atkinson Hyperlegible](https://www.brailleinstitute.org/freefont/) typeface, made for low-vision readers.
+**Built with:** HTML, CSS and JavaScript, with no framework or build step, hosted on GitHub Pages. It uses [fhirclient.js](https://docs.smarthealthit.org/client-js/) for SMART on FHIR, the [SMART Health IT sandbox](https://launch.smarthealthit.org/) for synthetic patients, [RxClass](https://lhncbc.nlm.nih.gov/RxNav/APIs/RxClassAPIs.html) for medicine information, [IPS](https://hl7.org/fhir/uv/ips/) and [SMART Health Links](https://hl7.org/fhir/uv/smart-health-cards-and-links/links-specification.html) for sharing, and the [Atkinson Hyperlegible](https://www.brailleinstitute.org/freefont/) typeface, made for low-vision readers.
 
 ## Accessibility
 
@@ -105,7 +105,7 @@ To see another sample patient, select **choose a sample patient** on the MedBudd
   - a current or full-history view
   - dose and how often in plain words
   - prescriber and reason, found by following FHIR references
-  - what each medicine is, from the National Library of Medicine, with a MedlinePlus link
+  - what each medicine is and what it is often used for, from the National Library of Medicine, in plain language
   - "New" medicine flags
   - appointments, refills from pharmacy fills, and the care team
   - honest missing-data messages, a print layout and an accessible design
@@ -125,7 +125,7 @@ To see another sample patient, select **choose a sample patient** on the MedBudd
 
 The clinical resources point to the patient (`subject`, `patient` or `participant`). Each prescription points to a Practitioner and often a Condition, which MedBuddy reads once each. `medicineRows()` groups prescriptions by RxNorm code and keeps the newest. `doseText()` and `howOften()` turn dosage data into words, and `refillText()` matches pharmacy fills to medicines by code.
 
-**What each medicine is:** `addWhatItIs()` takes the prescription's RxNorm code (RxCUI) and looks up its drug type in the National Library of Medicine's [RxClass API](https://lhncbc.nlm.nih.gov/RxNav/APIs/RxClassAPIs.html) (classes of type EPC, such as "Loop Diuretic"). It also links to [MedlinePlus Connect](https://medlineplus.gov/medlineplus-connect/overview/), which opens MedlinePlus's plain-language page for that medicine. Only the medicine code is sent, never the patient's name or ID.
+**What each medicine is:** `addWhatItIs()` sends the prescription's RxNorm code (RxCUI) to the National Library of Medicine's [RxClass API](https://lhncbc.nlm.nih.gov/RxNav/APIs/RxClassAPIs.html). It shows the main ingredient and the conditions the medicine is often used for (MED-RT `may_treat` only; "should not be used with" entries are ignored). `plainWords()` turns common medical terms into everyday words, such as "Hypertension" into "high blood pressure". Only the medicine code is sent, never the patient's name or ID.
 
 ### 3. SMART on FHIR sign-in and settings
 
@@ -154,12 +154,12 @@ Library: [fhirclient.js 3.0.1](https://docs.smarthealthit.org/client-js/). Each 
 
 ### 5. Responsible development
 
-- **Synthetic data:** MedBuddy connects only to the SMART Health IT sandbox of generated patients. Only synthetic data is shared to the public demo server. The medicine-type lookup sends the National Library of Medicine only the medicine code, never patient details.
+- **Synthetic data:** MedBuddy connects only to the SMART Health IT sandbox of generated patients. Only synthetic data is shared to the public demo server. The medicine lookup sends the National Library of Medicine only the medicine code, never patient details.
 - **Secrets:** the repository has no secrets and no client secret. The access token stays in the browser tab's session storage and is cleared on sign-out. It is never logged, committed or shown. The QR sharing key is created in the browser and travels only inside the link.
 - **Limitations:**
   - Read-only.
   - Medicines come from prescriptions only, so over-the-counter medicines may be missing. "Current" means the newest prescription is active.
-  - There is no interaction checking. The medicine type and MedlinePlus page describe the medicine in general, not this patient's reason for taking it, which comes only from the prescription.
+  - There is no interaction checking. "Often used for" describes the medicine in general, not this patient's reason for taking it, which comes only from the prescription. The everyday-words list covers common terms; others are shown as written.
   - The sandbox has no pharmacy fill records, so refills always read "No pharmacy fill records" there. Few sandbox patients have upcoming appointments.
   - The shared summary has not been checked by a validator, and the demo server may not enforce the link's expiry.
 
