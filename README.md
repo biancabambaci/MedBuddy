@@ -36,7 +36,7 @@ sequenceDiagram
     participant A as index.html
     C->>L: Sign in to the record
     L->>S: authorize() with client ID, scopes, redirect URI
-    S->>C: Patient login and approval
+    S->>C: Approval page
     S->>A: Redirect with an authorization code
     A->>S: ready() exchanges the code for an access token
     A->>S: Read FHIR resources for this patient
@@ -90,11 +90,10 @@ I used HL7's Break the Code FHIR course to support this learning. The sections b
 | Settings to enter | None. The public client ID (`my_web_app`), scopes and sandbox address are in `launch.html`. There is no client secret. |
 
 1. Open https://biancabambaci.github.io/MedBuddy/launch.html.
-2. On the sandbox's **Patient Login**, choose a patient and select **Login**. Any password is accepted.
-3. On **Authorize App Launch**, select **Approve**.
-4. MedBuddy opens at `index.html` and shows the patient's name, age and birth date, shortcut tiles, then the allergies, medicines, appointments and care team, and a **Create QR code** button.
+2. On **Authorize App Launch**, select **Approve**. MedBuddy signs in as the sample patient Reyna Ziemann, so the sandbox's patient list is skipped.
+3. MedBuddy opens at `index.html` and shows the patient's name, age and birth date, shortcut tiles, then the allergies, medicines, appointments and care team, and a **Create QR code** button.
 
-Some sandbox patients have no prescriptions, and MedBuddy then says so. For a full example, use the [Reyna Ziemann link](https://biancabambaci.github.io/MedBuddy/launch/launch.html?patient=76d2fa2d-66a6-4823-8dab-52cd70822844) (5 medicines, 10 allergies), which skips the login list and goes straight to **Approve**.
+To see another sample patient, select **choose a sample patient** on the MedBuddy home page and use **Browse patients**. The sandbox's own login list shows only 10 people, often other testers' records, so MedBuddy doesn't use it. Some patients have no prescriptions, and MedBuddy then says so.
 
 ### 1. Purpose
 
@@ -131,7 +130,7 @@ Library: [fhirclient.js 3.0.1](https://docs.smarthealthit.org/client-js/). Each 
 
 | Component | MedBuddy |
 | --- | --- |
-| Launch type | Standalone patient launch. The user opens `launch.html` directly. The server is set in code, and the patient (launch context) is chosen at the sandbox login because the app requests `launch/patient`. |
+| Launch type | Standalone patient launch. The user opens `launch.html` directly. The server and the sample patient are set in code, and the sandbox returns the patient (launch context) with the token because the app requests `launch/patient`. |
 | `iss` | `https://launch.smarthealthit.org/v/r4/sim/<options>/fhir`. fhirclient discovers the authorize and token endpoints from `<iss>/.well-known/smart-configuration`. |
 | Client ID | `my_web_app`, a public name for the app. A client secret is a password for server-side apps, and MedBuddy has none. An access token is issued at each sign-in and grants data access. |
 | Scopes | `launch/patient` and `openid fhirUser`, plus `patient/<Type>.read` for Patient, MedicationRequest, AllergyIntolerance, Condition, Practitioner, Appointment and MedicationDispense. The server may grant fewer. MedBuddy checks the granted list (`grantedScopes()`) and shows "Not shown: MedBuddy was not given access…" for anything missing. |
