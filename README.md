@@ -91,7 +91,7 @@ I used HL7's Break the Code FHIR course to support this learning. The sections b
 
 1. Open https://biancabambaci.github.io/MedBuddy/launch.html.
 2. On **Authorize App Launch**, select **Approve**. MedBuddy signs in as the sample patient Reyna Ziemann, so the sandbox's patient list is skipped.
-3. MedBuddy opens at `index.html` and shows the patient's name, age and birth date, shortcut tiles, then the allergies, medicines, appointments and care team, and a **Create QR code** button.
+3. MedBuddy opens at `index.html` and shows the patient's name, age and birth date, shortcut tiles, then the medicines, allergies, appointments and care team, and a **Create QR code** button.
 
 To see another sample patient, select **choose a sample patient** on the MedBuddy home page and use **Browse patients**. The sandbox's own login list shows only 10 people, often other testers' records, so MedBuddy doesn't use it. Some patients have no prescriptions, and MedBuddy then says so.
 
