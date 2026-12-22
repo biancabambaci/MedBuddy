@@ -111,6 +111,11 @@
     .med-name { font-weight: 700; display: block; }
     .med-how { display: block; color: var(--ink-soft); font-size: 0.95rem; }
     .med-how.missing { font-style: italic; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+    .med-for { display: block; color: var(--ink); font-size: 0.95rem; margin-top: 0.15rem; }
+    .med-for b { display: inline; font-weight: 600; }
+    .med-for.missing { color: var(--ink-soft); font-style: italic; }
+    .meta .wide { grid-column: 1 / -1; }
     .meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem 1.5rem; margin: 0; padding: 0.25rem 1.15rem 1rem 1.15rem; }
     .meta dt { color: var(--ink-soft); font-size: 0.85rem; }
     .meta dd { margin: 0; }
@@ -305,7 +310,7 @@
     </main>
 
     <footer class="site">
-      <p>MedBuddy is a portfolio project by Bianca Bambaci, built with SMART on FHIR. It uses synthetic test data only.</p>
+      <p>MedBuddy is a portfolio project by Bianca Bambaci, built with SMART on FHIR. It uses synthetic test data only. Medicine types come from the National Library of Medicine's RxClass, and descriptions from MedlinePlus.</p>
       <p><a href="https://github.com/biancabambaci/MedBuddy">Source code on GitHub</a></p>
     </footer>
   </div>
@@ -625,7 +630,8 @@
     }
 
     // One medicine as a row that opens: name, how to take it and status on
-    // the row; who prescribed it, why, when and the refill when opened.
+    // the row, with what it is for; what it is, who prescribed it, when and
+    // the refill when opened.
     function medicineRow(g, view) {
       var m = g.latest;
       var status = m.status || "unknown";
@@ -638,6 +644,12 @@
       var d = doseText(m), often = howOften(m), written = writtenDirections(m);
       var how = (d || often) ? [d, often].filter(Boolean).join(", ") : written;
       text.appendChild(el("span", "med-how" + (how ? "" : " missing"), how ? capitalize(how) : "Dose and how often not recorded"));
+      // What it is treating: the prescription's own reason, shown on the row.
+      var why = reasonText(m);
+      var forLine = el("span", "med-for" + (why === "Not recorded" ? " missing" : ""));
+      forLine.appendChild(el("b", "", "For: "));
+      forLine.appendChild(document.createTextNode(why === "Not recorded" ? "reason not recorded in the prescription" : why));
+      text.appendChild(forLine);
       sum.appendChild(text);
       var pills = el("span", "pills");
       if (view === "current" && isNew(g)) pills.appendChild(el("span", "pill new", "New"));
@@ -647,9 +659,9 @@
       det.appendChild(sum);
 
       var meta = el("dl", "meta");
+      addWhatItIs(meta, m);
       if ((d || often) && written) addMeta(meta, "Directions", written);
       addMeta(meta, "Prescribed by", prescriber(m));
-      addMeta(meta, "Why", reasonText(m));
       if (view === "current") {
         addMeta(meta, "Last prescribed", m.authoredOn ? niceDate(m.authoredOn) : "Not recorded");
         addMeta(meta, "Refill", refillText(g));
@@ -660,6 +672,59 @@
       det.appendChild(meta);
       li.appendChild(det);
       return li;
+    }
+
+    // WHAT IT IS: the medicine's drug class, from the US National Library of
+    // Medicine's RxClass service (classType "EPC", e.g. "Calcium Channel
+    // Blocker"), looked up by the prescription's RxNorm code (RxCUI). Plus a
+    // link to MedlinePlus Connect, which opens the plain-language MedlinePlus
+    // page about that medicine. If the lookup fails, the row says so.
+    var drugClassCache = {};
+    function rxcuiOf(m) {
+      var c = ((m.medicationCodeableConcept || {}).coding || []).filter(function (x) { return /rxnorm/i.test(x.system || ""); })[0];
+      return c && c.code ? String(c.code) : null;
+    }
+    function drugClass(rxcui) {
+      if (!drugClassCache[rxcui]) {
+        drugClassCache[rxcui] = fetch("https://rxnav.nlm.nih.gov/REST/rxclass/class/byRxcui.json?rxcui=" + encodeURIComponent(rxcui))
+          .then(function (res) { if (!res.ok) throw new Error(res.status); return res.json(); })
+          .then(function (json) {
+            var seen = {};
+            ((json.rxclassDrugInfoList || {}).rxclassDrugInfo || []).forEach(function (info) {
+              var c = info.rxclassMinConceptItem || {};
+              if (c.classType === "EPC" && c.className) seen[c.className] = true;
+            });
+            return Object.keys(seen);
+          });
+      }
+      return drugClassCache[rxcui];
+    }
+    function addWhatItIs(dl, m) {
+      var div = el("div", "wide");
+      div.appendChild(el("dt", "", "What it is"));
+      var dd = el("dd");
+      var rxcui = rxcuiOf(m);
+      if (!rxcui) {
+        dd.textContent = "Not available: the prescription has no RxNorm code to look it up.";
+      } else {
+        var cls = el("span", "", "Looking up the medicine type…");
+        dd.appendChild(cls);
+        drugClass(rxcui).then(function (names) {
+          cls.textContent = names.length
+            ? "Medicine type: " + names.join(", ") + ". "
+            : "Medicine type not listed by the National Library of Medicine. ";
+        }).catch(function () {
+          cls.textContent = "The medicine type could not be looked up right now. ";
+        });
+        var a = el("a", "", "Read what it is and how it is used on MedlinePlus");
+        a.href = "https://connect.medlineplus.gov/application?mainSearchCriteria.v.cs=2.16.840.1.113883.6.88&mainSearchCriteria.v.c="
+          + encodeURIComponent(rxcui) + "&informationRecipient.languageCode.c=en";
+        a.target = "_blank"; a.rel = "noopener";
+        a.appendChild(el("span", "sr-only", " (opens in a new tab)"));
+        dd.appendChild(a);
+      }
+      div.appendChild(dd);
+      dl.appendChild(div);
     }
 
     // Groups the current medicines by prescriber. Reads requester (display or
