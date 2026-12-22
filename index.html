@@ -118,7 +118,6 @@
     .meta .wide { grid-column: 1 / -1; }
     .facts-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.2rem; }
     .facts-list b { font-weight: 600; }
-    .meta .fine { margin: 0.4rem 0 0; color: var(--ink-soft); font-size: 0.85rem; }
     .meta { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.75rem 1.5rem; margin: 0; padding: 0.25rem 1.15rem 1rem 1.15rem; }
     .meta dt { color: var(--ink-soft); font-size: 0.85rem; }
     .meta dd { margin: 0; }
@@ -793,7 +792,6 @@
           line(info.ingredients.length > 1 ? "Main ingredients" : "Main ingredient", info.ingredients);
           line("Often used for", info.uses);
           dd.appendChild(list);
-          dd.appendChild(el("p", "fine", "General information from the US National Library of Medicine. Why this person takes it is the \u201cFor\u201d line above."));
         }).catch(function () {
           dd.textContent = "Could not be looked up right now. Try again later.";
         });
