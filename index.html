@@ -677,8 +677,9 @@
     // WHAT IT IS: the medicine's drug class, from the US National Library of
     // Medicine's RxClass service (classType "EPC", e.g. "Calcium Channel
     // Blocker"), looked up by the prescription's RxNorm code (RxCUI). Plus a
-    // link to MedlinePlus Connect, which opens the plain-language MedlinePlus
-    // page about that medicine. If the lookup fails, the row says so.
+    // link to MedlinePlus Connect (by RxCUI and name), which opens the
+    // plain-language MedlinePlus page about that medicine. If the lookup
+    // fails, the row says so.
     var drugClassCache = {};
     function rxcuiOf(m) {
       var c = ((m.medicationCodeableConcept || {}).coding || []).filter(function (x) { return /rxnorm/i.test(x.system || ""); })[0];
@@ -694,7 +695,12 @@
               var c = info.rxclassMinConceptItem || {};
               if (c.classType === "EPC" && c.className) seen[c.className] = true;
             });
-            return Object.keys(seen);
+            // Keep the plainest names: drop "Dihydropyridine Calcium Channel
+            // Blocker" when "Calcium Channel Blocker" is also listed.
+            var names = Object.keys(seen);
+            return names.filter(function (n) {
+              return !names.some(function (o) { return o !== n && n.slice(-o.length - 1) === " " + o; });
+            });
           });
       }
       return drugClassCache[rxcui];
@@ -718,7 +724,10 @@
         });
         var a = el("a", "", "Read what it is and how it is used on MedlinePlus");
         a.href = "https://connect.medlineplus.gov/application?mainSearchCriteria.v.cs=2.16.840.1.113883.6.88&mainSearchCriteria.v.c="
-          + encodeURIComponent(rxcui) + "&informationRecipient.languageCode.c=en";
+          + encodeURIComponent(rxcui)
+          // The name too, so MedlinePlus still finds the medicine if it doesn't know the code.
+          + "&mainSearchCriteria.v.dn=" + encodeURIComponent(medicineName(m))
+          + "&informationRecipient.languageCode.c=en";
         a.target = "_blank"; a.rel = "noopener";
         a.appendChild(el("span", "sr-only", " (opens in a new tab)"));
         dd.appendChild(a);
